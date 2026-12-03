@@ -24,22 +24,22 @@
     <!-- mvn install dalla radice eonesuite prima -->
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>eone-carico-core</artifactId>
+      <artifactId>carico-core</artifactId>
       <version>${carico.version}</version>
     </dependency>
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>eone-carico-sap-pe</artifactId>
+      <artifactId>carico-connector-s4public</artifactId>
       <version>${carico.version}</version>
     </dependency>
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>eone-carico-tm</artifactId>
+      <artifactId>carico-tm</artifactId>
       <version>${carico.version}</version>
     </dependency>
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>eone-carico-wms-rest</artifactId>
+      <artifactId>carico-wms-rest</artifactId>
       <version>${carico.version}</version>
     </dependency>
     <!-- Servlet API: la fornisce Tomcat -->

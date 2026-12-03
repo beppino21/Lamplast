@@ -7,8 +7,8 @@ import it.eone.carico.core.porte.Trasporti;
 import it.eone.carico.core.regole.CalcoloStima;
 import it.eone.carico.core.servizi.OperazioniCaricoService;
 import it.eone.carico.core.servizi.PreparazioneCaricoService;
-import it.eone.carico.sap.pe.ConnettoreSapPe;
-import it.eone.carico.sap.pe.ODataClient;
+import it.eone.carico.connector.s4public.ConnettoreSapPe;
+import it.eone.carico.connector.s4public.ODataClient;
 import it.eone.carico.tm.TmTrasporti;
 
 import javax.sql.DataSource;

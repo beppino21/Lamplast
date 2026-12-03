@@ -3,6 +3,7 @@ package eOne.conditionsSD.s4client;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +21,10 @@ public class Imbal1ReadClient {
         public final String code;
         public final String descrIt;
         public final String descrEn;
-        public Item(String code, String descrIt, String descrEn) {
-            this.code = code; this.descrIt = descrIt; this.descrEn = descrEn;
+        /** Tara in kg (ZIMBAL_1.tara_kg); null = non ancora compilata. */
+        public final BigDecimal taraKg;
+        public Item(String code, String descrIt, String descrEn, BigDecimal taraKg) {
+            this.code = code; this.descrIt = descrIt; this.descrEn = descrEn; this.taraKg = taraKg;
         }
         public String getText(String language) {
             String d = "EN".equalsIgnoreCase(language) ? descrEn : descrIt;
@@ -37,7 +40,7 @@ public class Imbal1ReadClient {
         List<Item> result = new ArrayList<>();
         String path = ENTITY_PATH
             + "?$filter=" + S4HttpClient.encode("IsActiveEntity eq true")
-            + "&$select=cod_imballo,descr_text_it,descr_text_en"
+            + "&$select=cod_imballo,descr_text_it,descr_text_en,tara_kg"
             + "&$orderby=cod_imballo";
 
         JsonNode root = http.getOData(path);
@@ -47,7 +50,8 @@ public class Imbal1ReadClient {
                 result.add(new Item(
                     n.path("cod_imballo").asText(""),
                     n.path("descr_text_it").asText(""),
-                    n.path("descr_text_en").asText("")));
+                    n.path("descr_text_en").asText(""),
+                    ODataNum.decimalOrNull(n.get("tara_kg"))));
             }
         }
         return result;

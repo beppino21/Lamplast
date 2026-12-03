@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import it.eone.carico.core.modello.EsitoImballo;
 import it.eone.carico.core.modello.Imballo;
 import it.eone.carico.core.porte.RisolutoreImballi;
-import it.eone.carico.sap.pe.ODataClient;
-import it.eone.carico.sap.pe.ODataException;
+import it.eone.carico.connector.s4public.ODataClient;
+import it.eone.carico.connector.s4public.ODataException;
 
 import java.math.BigDecimal;
 import java.util.List;

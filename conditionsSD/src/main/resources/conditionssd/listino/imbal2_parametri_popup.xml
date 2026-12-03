@@ -3,7 +3,7 @@
 <t:rowbodypane id="g_1" padding="15" rowdistance="10">
 
 <t:row id="g_2">
-    <t:label id="g_3" font="weight:bold" text="Parametri Imballo 2 (caratteristiche)" width="100%"/>
+    <t:label id="g_3" font="weight:bold" text="Parametri Imballo 2 (bancale allestito)" width="100%"/>
 </t:row>
 
 <t:rowdistance id="g_4" height="10"/>
@@ -18,6 +18,9 @@
         </t:gridcol>
         <t:gridcol id="g_11" text="Descrizione EN" width="230">
             <t:label id="g_12" text=".{descrEn}"/>
+        </t:gridcol>
+        <t:gridcol id="g_11t" text="Tara (kg)" width="90">
+            <t:label id="g_12t" align="right" text=".{taraKgText}"/>
         </t:gridcol>
     </t:fixgrid>
 </t:row>
@@ -46,6 +49,13 @@
 <t:row id="g_25">
     <t:label id="g_26" text="Descrizione EN" width="100"/>
     <t:field id="g_27" text="#{d.Imbal2ParametriPopupBean.descrEn}" width="300"/>
+</t:row>
+
+<t:row id="g_25t">
+    <t:label id="g_26t" text="Tara (kg)" width="100"/>
+    <t:field id="g_27t" align="right" text="#{d.Imbal2ParametriPopupBean.taraKgText}" width="90"/>
+    <t:coldistance id="g_27u" width="10"/>
+    <t:label id="g_27v" font="color:#666666" text="peso del bancale vuoto, con cappucci e fascette" width="300"/>
 </t:row>
 
 <t:rowdistance id="g_28" height="10"/>

@@ -35,6 +35,9 @@
 <t:gridcol id="g_24" text="Tipo" width="80" >
 <t:label id="g_25" text=".{specificity}" />
 </t:gridcol>
+<t:gridcol id="g_26c" text="Codice" width="80" >
+<t:label id="g_27c" text=".{codiceImballo}" />
+</t:gridcol>
 <t:gridcol id="g_26" text="Imballo" width="320" >
 <t:label id="g_27" text=".{imballoText}" />
 </t:gridcol>
@@ -46,6 +49,15 @@
 </t:gridcol>
 <t:gridcol id="g_32" text="Imb./pallet" width="90" >
 <t:label id="g_33" align="right" text=".{numerosita}" />
+</t:gridcol>
+<t:gridcol id="g_32t" text="Tara collo kg" width="95" >
+<t:label id="g_33t" align="right" font=".{pesoFont}" text=".{taraColloText}" />
+</t:gridcol>
+<t:gridcol id="g_34t" text="Tara banc. kg" width="95" >
+<t:label id="g_35t" align="right" font=".{pesoFont}" text=".{taraBancaleText}" />
+</t:gridcol>
+<t:gridcol id="g_36t" text="Lordo banc. pieno kg" width="130" >
+<t:label id="g_37t" align="right" font=".{pesoFont}" text=".{lordoBancaleText}" />
 </t:gridcol>
 </t:fixgrid>
 </t:row>

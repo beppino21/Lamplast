@@ -11,11 +11,17 @@ import org.eclnt.jsfserver.pagebean.PageBean;
 import org.eclnt.jsfserver.util.AutoCompleteMgr;
 import org.eclnt.jsfserver.util.DefaultAutoCompleteProvider;
 
+import eOne.conditionsSD.logic.PesoImballo;
+import eOne.conditionsSD.s4client.Imbal1ReadClient;
+import eOne.conditionsSD.s4client.Imbal2ReadClient;
 import eOne.conditionsSD.s4client.Imbal3ReadClient;
 import eOne.conditionsSD.s4client.S4Config;
 import eOne.conditionsSD.s4client.S4HttpClient;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +42,12 @@ public class ImballiUI extends PageBean implements Serializable {
     public class GridItem extends FIXGRIDItem implements Serializable {
         private static final long serialVersionUID = 1L;
         final Imbal3ReadClient.SearchRow row;
-        GridItem(Imbal3ReadClient.SearchRow row) { this.row = row; }
+        // Tare lette al volo da ZIMBAL_1 (collo) e ZIMBAL_2 (bancale) al momento della ricerca
+        final BigDecimal taraCollo;
+        final BigDecimal taraBancale;
+        GridItem(Imbal3ReadClient.SearchRow row, BigDecimal taraCollo, BigDecimal taraBancale) {
+            this.row = row; this.taraCollo = taraCollo; this.taraBancale = taraBancale;
+        }
 
         public String getCustomer()   { return row.customer.isBlank() ? "(generico)" : row.customer; }
         public String getMaterial()   { return row.material; }
@@ -44,9 +55,26 @@ public class ImballiUI extends PageBean implements Serializable {
             return row.specificity == Imbal3ReadClient.Specificity.GENERIC ? "Generico" : "Specifico";
         }
         public String getImballoText() { return row.getImballoText("IT"); }
+        /** Codice imballo composto: Imballo 1 (collo) + Imballo 2 (bancale), es. Z5E2CC. */
+        public String getCodiceImballo() {
+            String c1 = row.codImballo  == null ? "" : row.codImballo.trim();
+            String c2 = row.codImballo2 == null ? "" : row.codImballo2.trim();
+            return c1 + c2;
+        }
         public String getMeins()       { return row.meins; }
         public String getQuantitaFormatted() { return formatQty(row.quantita); }
         public String getNumerosita()  { return row.numerosita > 0 ? String.valueOf(row.numerosita) : ""; }
+        public String getTaraColloText()   { return PesoImballo.formatTara(taraCollo); }
+        public String getTaraBancaleText() { return PesoImballo.formatTara(taraBancale); }
+        public String getLordoBancaleText() {
+            return PesoImballo.formatKg(PesoImballo.lordoBancalePieno(
+                java.math.BigDecimal.valueOf(row.quantita), row.meins, row.numerosita, taraCollo, taraBancale));
+        }
+        /** Rosso se il lordo non e' calcolabile: tara mancante o dati imballo incompleti. */
+        public String getPesoFont() {
+            return PesoImballo.lordoBancalePieno(java.math.BigDecimal.valueOf(row.quantita), row.meins,
+                row.numerosita, taraCollo, taraBancale) == null ? "color:#CC0000" : "";
+        }
     }
 
     private final FIXGRIDListBinding<GridItem> m_grid = new FIXGRIDListBinding<>();
@@ -146,10 +174,19 @@ public class ImballiUI extends PageBean implements Serializable {
         m_grid.getItems().clear();
         try {
             S4Config cfg = S4Config.fromCCConfig();
-            Imbal3ReadClient readClient = new Imbal3ReadClient(new S4HttpClient(cfg));
-            List<Imbal3ReadClient.SearchRow> rows = readClient.search(cust, mat);
+            S4HttpClient http = new S4HttpClient(cfg);
+            List<Imbal3ReadClient.SearchRow> rows = new Imbal3ReadClient(http).search(cust, mat);
+
+            // ZIMBAL_1 e ZIMBAL_2 sono tabelle piccole: si leggono intere e si abbinano per codice,
+            // senza aggiungere campi alla vista (con draft) di ZIMBAL_3
+            Map<String, BigDecimal> taraCollo = new HashMap<>();
+            for (Imbal1ReadClient.Item i : new Imbal1ReadClient(http).fetchAll()) taraCollo.put(i.code, i.taraKg);
+            Map<String, BigDecimal> taraBancale = new HashMap<>();
+            for (Imbal2ReadClient.Item i : new Imbal2ReadClient(http).fetchAll()) taraBancale.put(i.code, i.taraKg);
+
             for (Imbal3ReadClient.SearchRow row : rows)
-                m_grid.getItems().add(new GridItem(row));
+                m_grid.getItems().add(new GridItem(row,
+                    taraCollo.get(row.codImballo), taraBancale.get(row.codImballo2)));
             m_statusMessage = rows.isEmpty() ? "Nessuna associazione trovata." : rows.size() + " associazioni trovate.";
             m_statusIsError = false;
         } catch (Exception e) {

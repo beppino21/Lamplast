@@ -1,6 +1,9 @@
 package eOne.conditionsSD.view.managedbeans;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +12,7 @@ import org.eclnt.jsfserver.base.faces.event.ActionEvent;
 import org.eclnt.jsfserver.elements.util.ValidValuesBinding;
 import org.eclnt.jsfserver.pagebean.PageBean;
 
+import eOne.conditionsSD.logic.PesoImballo;
 import eOne.conditionsSD.s4client.Imbal1ReadClient;
 import eOne.conditionsSD.s4client.Imbal2ReadClient;
 import eOne.conditionsSD.s4client.Imbal3ReadClient;
@@ -42,6 +46,7 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
     private boolean m_generico;      // true = l'associazione riguarda cliente=''(tutti), false = solo m_customer
     private boolean m_hadExisting;   // true se all'apertura esisteva già un'associazione (specifica o generica)
     private List<String> m_customerMaterials = List.of();  // altri materiali dello stesso cliente, per "Salva per il cliente"
+    private boolean m_confermaPerCliente;   // true = riepilogo mostrato, in attesa di "Conferma"
     private boolean m_overwriteConflicts;   // checkbox: se true, "Salva per il cliente" sovrascrive anche i materiali già configurati diversamente
 
     private String  m_codImballo;
@@ -52,6 +57,10 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
 
     private final ValidValuesBinding m_imballo1Vvb = new ValidValuesBinding();
     private final ValidValuesBinding m_imballo2Vvb = new ValidValuesBinding();
+
+    // Tare (kg) per codice, lette insieme alle tendine: servono al peso calcolato in sola lettura
+    private final Map<String, BigDecimal> m_taraCollo   = new HashMap<>();
+    private final Map<String, BigDecimal> m_taraBancale = new HashMap<>();
 
     private String  m_statusMessage = "";
     private boolean m_statusIsError;
@@ -76,6 +85,7 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
         m_material = material != null ? material : "";
         m_customerMaterials = customerMaterials != null ? customerMaterials : List.of();
         m_overwriteConflicts = false;
+        m_confermaPerCliente = false;
         m_statusMessage = "";
         m_statusIsError = false;
 
@@ -85,11 +95,17 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
 
             // Popola le due tendine
             m_imballo1Vvb.clear();
-            for (Imbal1ReadClient.Item item : new Imbal1ReadClient(http).fetchAll())
+            m_taraCollo.clear();
+            for (Imbal1ReadClient.Item item : new Imbal1ReadClient(http).fetchAll()) {
                 m_imballo1Vvb.addValidValue(item.code, item.code + " — " + item.getText(language));
+                m_taraCollo.put(item.code, item.taraKg);
+            }
             m_imballo2Vvb.clear();
-            for (Imbal2ReadClient.Item item : new Imbal2ReadClient(http).fetchAll())
+            m_taraBancale.clear();
+            for (Imbal2ReadClient.Item item : new Imbal2ReadClient(http).fetchAll()) {
                 m_imballo2Vvb.addValidValue(item.code, item.code + " — " + item.getText(language));
+                m_taraBancale.put(item.code, item.taraKg);
+            }
 
             // Precompila con l'associazione esistente, se c'è
             Imbal3ReadClient.AssociationRecord existing =
@@ -119,6 +135,34 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
     }
 
     public String  getCustomer()  { return m_customer; }
+
+    /**
+     * Riepilogo pesi in sola lettura, ricalcolato a ogni roundtrip:
+     * tara collo (ZIMBAL_1), tara bancale (ZIMBAL_2), lordo del bancale pieno.
+     */
+    public String getPesoInfoText() {
+        BigDecimal t1 = m_codImballo  == null ? null : m_taraCollo.get(m_codImballo);
+        BigDecimal t2 = m_codImballo2 == null ? null : m_taraBancale.get(m_codImballo2);
+        return "Tara collo: " + PesoImballo.formatTara(t1) + " kg   ·   Tara bancale: "
+            + PesoImballo.formatTara(t2) + " kg   ·   Lordo bancale pieno: "
+            + PesoImballo.formatKg(lordoCalcolato(t1, t2)) + " kg";
+    }
+
+    public String getPesoInfoFont() {
+        BigDecimal t1 = m_codImballo  == null ? null : m_taraCollo.get(m_codImballo);
+        BigDecimal t2 = m_codImballo2 == null ? null : m_taraBancale.get(m_codImballo2);
+        return lordoCalcolato(t1, t2) == null ? "color:#CC0000" : "color:#333333";
+    }
+
+    private BigDecimal lordoCalcolato(BigDecimal t1, BigDecimal t2) {
+        try {
+            BigDecimal qta = new BigDecimal(m_quantitaText.replace(',', '.').trim()); // stessa lettura di onSalva
+            int num = Integer.parseInt(m_numerositaText.trim());
+            return PesoImballo.lordoBancalePieno(qta, m_meins, num, t1, t2);
+        } catch (RuntimeException e) {
+            return null; // quantita'/numerosita' non ancora inserite o non numeriche
+        }
+    }
     public String  getMaterial()  { return m_material; }
     public boolean getGenerico()  { return m_generico; }
     public void    setGenerico(boolean v) { m_generico = v; }
@@ -126,6 +170,10 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
 
     /** true se il cliente corrente ha più di un materiale nell'estrazione — mostra "Salva per il cliente". */
     public boolean getHasMultipleMaterials() { return m_customerMaterials.size() > 1; }
+    public boolean getConfermaPerCliente()   { return m_confermaPerCliente; }
+    public String  getSalvaPerClienteText()  {
+        return "Applica a tutti i " + m_customerMaterials.size() + " materiali del cliente...";
+    }
 
     public boolean getOverwriteConflicts() { return m_overwriteConflicts; }
     public void    setOverwriteConflicts(boolean v) { m_overwriteConflicts = v; }
@@ -187,42 +235,84 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
      * checkbox "Sovrascrivi anche i materiali già configurati diversamente"
      * (vedi {@link #getOverwriteConflicts()}) non sia spuntata.
      */
+    /**
+     * Primo passo: NON salva. Valida, verifica i conflitti e mostra il riepilogo di cosa verra'
+     * modificato; il salvataggio avviene solo con {@link #onConfermaPerCliente}.
+     * Con "Generico" spuntato non e' ammesso: questa funzione crea sempre righe SPECIFICHE.
+     */
     public void onSalvaPerCliente(ActionEvent event) {
+        m_confermaPerCliente = false;
+        if (m_generico) {
+            m_statusMessage = "\"Applica a tutti i materiali del cliente\" crea attribuzioni specifiche per il cliente:"
+                + " togli la spunta \"Generico\" oppure usa \"Salva\".";
+            m_statusIsError = true;
+            return;
+        }
+        try {
+            Object[] parsed = validateAndParse();
+            if (parsed == null) return;
+            List<String> conflicts = m_overwriteConflicts ? List.of()
+                : findConflicts((double) parsed[0], (int) parsed[1]);
+            List<String> daModificare = new ArrayList<>(m_customerMaterials);
+            daModificare.removeAll(conflicts);
+            StringBuilder msg = new StringBuilder("ATTENZIONE: verranno modificati " + daModificare.size()
+                + " materiali del cliente " + m_customer + ": " + String.join(", ", daModificare) + ".");
+            if (!conflicts.isEmpty())
+                msg.append("  Saltati perche' gia' configurati diversamente: ").append(String.join(", ", conflicts)).append(".");
+            msg.append("  Premi \"Conferma\" per procedere.");
+            m_statusMessage = msg.toString();
+            m_statusIsError = true;
+            m_confermaPerCliente = true;
+        } catch (Exception e) {
+            m_statusMessage = "Impossibile verificare le attribuzioni esistenti, nessuna modifica eseguita: " + e.getMessage();
+            m_statusIsError = true;
+        }
+    }
+
+    public void onAnnullaPerCliente(ActionEvent event) {
+        m_confermaPerCliente = false;
+        m_statusMessage = "Operazione annullata, nessuna modifica eseguita.";
+        m_statusIsError = false;
+    }
+
+    /** Secondo passo: esegue davvero. Il popup si chiude solo se tutto e' andato a buon fine. */
+    public void onConfermaPerCliente(ActionEvent event) {
+        m_confermaPerCliente = false;
         try {
             Object[] parsed = validateAndParse();
             if (parsed == null) return;
             double quantita   = (double) parsed[0];
             int    numerosita = (int) parsed[1];
-
+            // ricontrollo: i dati potrebbero essere cambiati tra riepilogo e conferma
             List<String> conflicts = m_overwriteConflicts ? List.of() : findConflicts(quantita, numerosita);
 
-            int ok = 0, skipped = 0, ko = 0;
+            int ok = 0;
+            List<String> falliti = new ArrayList<>();
             for (String material : m_customerMaterials) {
-                if (conflicts.contains(material)) { skipped++; continue; }
+                if (conflicts.contains(material)) continue;
                 try {
                     saveAssociation(m_customer, material, quantita, numerosita);
                     ok++;
                 } catch (Exception e) {
-                    ko++;
+                    falliti.add(material + " (" + e.getMessage() + ")");
                 }
             }
-
             m_hadExisting = true;
             StringBuilder msg = new StringBuilder("Salvato per " + ok + " materiali del cliente.");
-            if (skipped > 0)
-                msg.append("  ").append(skipped).append(" saltati perché già configurati diversamente"
-                    + " (spunta \"Sovrascrivi\" per applicarli comunque): ").append(String.join(", ", conflicts)).append(".");
-            if (ko > 0)
-                msg.append("  ").append(ko).append(" falliti.");
+            if (!conflicts.isEmpty())
+                msg.append("  Saltati: ").append(String.join(", ", conflicts)).append(".");
+            if (!falliti.isEmpty())
+                msg.append("  Falliti: ").append(String.join("; ", falliti)).append(".");
             m_statusMessage = msg.toString();
-            m_statusIsError = ko > 0 && ok == 0;
+            m_statusIsError = !conflicts.isEmpty() || !falliti.isEmpty();
 
             if (m_listener != null) {
                 m_listener.reactOnSaved();
-                m_listener.reactOnClosed();
+                if (!m_statusIsError)
+                    m_listener.reactOnClosed();   // chiude solo se non c'e' niente da leggere
             }
         } catch (Exception e) {
-            m_statusMessage = "Errore durante il salvataggio multiplo: " + e.getMessage();
+            m_statusMessage = "Errore durante il salvataggio multiplo, operazione interrotta: " + e.getMessage();
             m_statusIsError = true;
         }
     }
@@ -234,9 +324,9 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
      * conflitto, perché "Salva per il cliente" la sovrascriverebbe comunque
      * come comportamento atteso (crea lo specifico dove non c'era).
      */
-    private List<String> findConflicts(double quantita, int numerosita) {
+    private List<String> findConflicts(double quantita, int numerosita) throws Exception {
         List<String> conflicts = new ArrayList<>();
-        try {
+        {
             S4Config cfg = S4Config.fromCCConfig();
             Imbal3ReadClient readClient = new Imbal3ReadClient(new S4HttpClient(cfg));
             for (String material : m_customerMaterials) {
@@ -250,10 +340,8 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
                     && existing.numerosita == numerosita;
                 if (!same) conflicts.add(material);
             }
-        } catch (Exception e) {
-            // In caso di errore nella verifica, non blocchiamo il flusso: nessun conflitto
-            // rilevato — il salvataggio procederà come se non ci fossero attribuzioni pregresse.
         }
+        // Un errore di lettura si propaga: senza verifica non si sovrascrive niente.
         return conflicts;
     }
 

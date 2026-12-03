@@ -3,6 +3,7 @@ package eOne.conditionsSD.s4client;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 
 /**
  * Scrittura CRUD per ZIMBAL_2 (ImballoParte2, draft-enabled) — usato dalla
@@ -24,20 +25,21 @@ public class Imbal2WriteClient {
     public Imbal2WriteClient(S4HttpClient http) { this.http = http; }
 
     /** Crea un nuovo codice ZIMBAL_2 con le due descrizioni IT/EN. */
-    public void create(String codImballo2, String descrIt, String descrEn)
+    public void create(String codImballo2, String descrIt, String descrEn, BigDecimal taraKg)
             throws IOException, InterruptedException {
         String body = "{"
             + "\"cod_imballo2\":\"" + esc(codImballo2) + "\","
             + "\"descr_text_it\":\"" + esc(nvl(descrIt)) + "\","
-            + "\"descr_text_en\":\"" + esc(nvl(descrEn)) + "\""
+            + "\"descr_text_en\":\"" + esc(nvl(descrEn)) + "\","
+            + "\"tara_kg\":" + ODataNum.toJson(taraKg)
             + "}";
         http.postOData(ENTITY_SET, body);
         String draftKeyPath = draftKeyPath(codImballo2);
         http.postAction(draftKeyPath, ACTION_NAMESPACE + "Activate", "{}");
     }
 
-    /** Aggiorna le descrizioni IT/EN di un codice ZIMBAL_2 esistente. */
-    public void update(String codImballo2, String descrIt, String descrEn)
+    /** Aggiorna descrizioni IT/EN e tara di un codice ZIMBAL_2 esistente. */
+    public void update(String codImballo2, String descrIt, String descrEn, BigDecimal taraKg)
             throws IOException, InterruptedException {
         String activeKeyPath = activeKeyPath(codImballo2);
         String draftKeyPath  = draftKeyPath(codImballo2);
@@ -46,7 +48,8 @@ public class Imbal2WriteClient {
 
         String body = "{"
             + "\"descr_text_it\":\"" + esc(nvl(descrIt)) + "\","
-            + "\"descr_text_en\":\"" + esc(nvl(descrEn)) + "\""
+            + "\"descr_text_en\":\"" + esc(nvl(descrEn)) + "\","
+            + "\"tara_kg\":" + ODataNum.toJson(taraKg)
             + "}";
         http.patchOData(draftKeyPath, body);
         http.postAction(draftKeyPath, ACTION_NAMESPACE + "Activate", "{}");
