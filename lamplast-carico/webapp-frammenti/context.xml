@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- META-INF/context.xml della webapp. Il driver PostgreSQL va in ${catalina.base}/lib -->
+<Context>
+    <Resource name="jdbc/eoneCarico" auth="Container" type="javax.sql.DataSource"
+              driverClassName="org.postgresql.Driver"
+              url="jdbc:postgresql://localhost:5432/eone"
+              username="eone_carico" password="CAMBIARE"
+              maxTotal="20" maxIdle="5" maxWaitMillis="10000"
+              defaultAutoCommit="true"/>
+</Context>

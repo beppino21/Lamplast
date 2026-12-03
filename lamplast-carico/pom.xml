@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>it.eone.lamplast</groupId>
+  <artifactId>lamplast-carico</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>Lamplast - Preparazione carico</name>
+  <description>Personalizzazione Lamplast del modulo eOneSuite carico: imballi dalla tabella custom
+    (senza ripiego su MARM), regole un BPM per destinatario, configurazione e avvio nella webapp.
+    Progetto CLIENTE: vive fuori da eonesuite e dipende dai JAR it.eone.carico.</description>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <junit.version>5.11.4</junit.version>
+    <carico.version>0.1.0-SNAPSHOT</carico.version>
+  </properties>
+
+  <dependencies>
+    <!-- mvn install dalla radice eonesuite prima -->
+    <dependency>
+      <groupId>it.eone.carico</groupId>
+      <artifactId>eone-carico-core</artifactId>
+      <version>${carico.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>it.eone.carico</groupId>
+      <artifactId>eone-carico-sap-pe</artifactId>
+      <version>${carico.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>it.eone.carico</groupId>
+      <artifactId>eone-carico-tm</artifactId>
+      <version>${carico.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>it.eone.carico</groupId>
+      <artifactId>eone-carico-wms-rest</artifactId>
+      <version>${carico.version}</version>
+    </dependency>
+    <!-- Servlet API: la fornisce Tomcat -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.2</version>
+      </plugin>
+    </plugins>
+  </build>
+</project>

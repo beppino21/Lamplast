@@ -1,0 +1,29 @@
+<!-- Da inserire nel WEB-INF/web.xml della webapp CaptainCasa -->
+
+<context-param>
+    <param-name>eone.carico.config</param-name>
+    <param-value>${catalina.base}/conf/eone-carico.properties</param-value>
+</context-param>
+
+<listener>
+    <listener-class>it.eone.lamplast.carico.AvvioLamplast</listener-class>
+</listener>
+
+<servlet>
+    <servlet-name>CaricoWms</servlet-name>
+    <servlet-class>it.eone.carico.wms.CaricoWmsServlet</servlet-class>
+    <init-param><param-name>societa</param-name><param-value>1000</param-value></init-param>
+    <!-- meglio non scrivere la chiave qui: valutare la lettura da eone-carico.properties -->
+    <init-param><param-name>apiKey</param-name><param-value>CAMBIARE</param-value></init-param>
+    <load-on-startup>2</load-on-startup>
+</servlet>
+<servlet-mapping>
+    <servlet-name>CaricoWms</servlet-name>
+    <url-pattern>/api/carico/*</url-pattern>
+</servlet-mapping>
+
+<resource-ref>
+    <res-ref-name>jdbc/eoneCarico</res-ref-name>
+    <res-type>javax.sql.DataSource</res-type>
+    <res-auth>Container</res-auth>
+</resource-ref>
