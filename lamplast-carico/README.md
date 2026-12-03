@@ -5,9 +5,9 @@ Personalizzazione Lamplast del prodotto eOneSuite "Preparazione carico" (`eonesu
 
 | Classe | Ruolo |
 |---|---|
-| `RisolutoreImballiLamplast` | imballo da tabella custom: prima Cliente + Materiale, poi solo Materiale, **mai MARM** |
+| `RisolutoreImballiLamplast` | imballo da ZIMBAL_3 (servizio `zsd_zimbal_3`) e tare da ZIMBAL_1/2: prima Cliente + Materiale, poi solo Materiale, **mai MARM**; tara mancante = imballo mancante |
 | `RegoleLamplast` | un BPM per destinatario; il groupage si fa con più BPM nello stesso Viaggio |
-| `ConfigurazioneLamplast` | file esterno `${catalina.base}/conf/eone-carico.properties` (modello in `src/main/resources`) |
+| `ConfigurazioneLamplast` | file esterno `${catalina.base}/conf/lamplast-carico.properties`, **senza segreti** (modello in `src/main/resources`) |
 | `ModuloCaricoLamplast` | assemblaggio: sceglie gli adattatori; TM è spento di default |
 | `AvvioLamplast` | listener della webapp: legge la configurazione, prende il DataSource da JNDI, avvia il modulo |
 
@@ -24,8 +24,10 @@ Va creata con il toolset CaptainCasa, come `ewfserver`: war Jakarta, BOM `eclntj
 1. aggiungi la dipendenza `it.eone.lamplast:lamplast-carico`;
 2. copia `webapp-frammenti/web.xml-frammento.xml` in `WEB-INF/web.xml` e `webapp-frammenti/context.xml` in
    `META-INF/`;
-3. copia `src/main/resources/eone-carico.properties.esempio` in `${catalina.base}/conf/eone-carico.properties`
-   e compila il file. **Non va in Git.**
+3. copia `src/main/resources/lamplast-carico.properties.esempio` in `${catalina.base}/conf/lamplast-carico.properties`
+   e compila il file.
+4. imposta nel `setenv` del Tomcat le variabili `EONE_S4_LAMPLAST_URL`, `_USER`, `_PASSWD` e `EONE_CARICO_WMS_APIKEY`:
+   sono gli unici posti dove stanno URL, utente, password e chiave (R16).
 
 Nei page bean il modulo si ottiene così:
 
@@ -45,4 +47,4 @@ In `docs/riferimenti` ci sono:
 ## Aperti
 
 - Il significato dello stato BPM 2, da chiarire con il manuale R/3.
-- Il nome reale del Custom Business Object degli imballi e dei suoi campi. Sono configurabili nel properties.
+- La conversione dell'unità d'ordine nell'unità dell'imballo (`meins`): oggi si dà per scontato KG.

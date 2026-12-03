@@ -9,23 +9,21 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Configurazione da file properties esterno al war (le credenziali non stanno nel repository).
- * Percorso di default: {@code ${catalina.base}/conf/eone-carico.properties}; modello in
- * {@code src/main/resources/eone-carico.properties.esempio}.
+ * Configurazione NON segreta da file properties esterno al war (modello in
+ * {@code src/main/resources/lamplast-carico.properties.esempio}).
+ *
+ * <p>I segreti stanno solo in variabili d'ambiente (R16):</p>
+ * <ul>
+ *   <li>{@code EONE_S4_<sap.sistema>_URL}, {@code _USER}, {@code _PASSWD}: collegamento a S/4 (connettore comune);</li>
+ *   <li>{@code EONE_CARICO_WMS_APIKEY}: chiave condivisa con FCS per le API del magazzino.</li>
+ * </ul>
  */
 public record ConfigurazioneLamplast(
         String societa,
         String stabilimento,
-        String sapUrl, String sapUtente, String sapPassword,
-        boolean tmAttivo, String tmTipoFreightOrder,
-        String wmsApiKey,
-        CampiImballo imballi) {
-
-    /** Percorso OData e nomi dei campi della tabella imballi custom. */
-    public record CampiImballo(String percorso, String cliente, String materiale, String codice,
-                               String quantitaPerImballo, String imballiPerPallet, String tipoPallet,
-                               String taraImballoKg, String taraPalletKg) {
-    }
+        String sapSistema,
+        boolean tmAttivo,
+        String tmTipoFreightOrder) {
 
     public static ConfigurazioneLamplast da(Path file) throws IOException {
         Properties p = new Properties();
@@ -42,23 +40,18 @@ public record ConfigurazioneLamplast(
     }
 
     static ConfigurazioneLamplast da(Properties p) {
+        for (String vietata : new String[] {"sap.password", "sap.utente", "wms.apiKey"}) {
+            if (p.getProperty(vietata) != null) {
+                throw new IllegalStateException("'" + vietata + "' non va nel file di configurazione:"
+                        + " i segreti stanno solo in variabili d'ambiente (R16)");
+            }
+        }
         return new ConfigurazioneLamplast(
                 req(p, "societa"),
                 p.getProperty("stabilimento"),
-                req(p, "sap.url"), req(p, "sap.utente"), req(p, "sap.password"),
+                req(p, "sap.sistema"),
                 Boolean.parseBoolean(p.getProperty("tm.attivo", "false")),
-                p.getProperty("tm.tipoFreightOrder", "ZFO1"),
-                req(p, "wms.apiKey"),
-                new CampiImballo(
-                        req(p, "imballi.percorso"),
-                        p.getProperty("imballi.campo.cliente", "Cliente"),
-                        p.getProperty("imballi.campo.materiale", "Materiale"),
-                        p.getProperty("imballi.campo.codice", "CodiceImballo"),
-                        p.getProperty("imballi.campo.quantitaPerImballo", "QuantitaPerImballo"),
-                        p.getProperty("imballi.campo.imballiPerPallet", "ImballiPerPallet"),
-                        p.getProperty("imballi.campo.tipoPallet", "TipoPallet"),
-                        p.getProperty("imballi.campo.taraImballoKg", "TaraImballo"),
-                        p.getProperty("imballi.campo.taraPalletKg", "TaraPallet")));
+                p.getProperty("tm.tipoFreightOrder", "ZFO1"));
     }
 
     private static String req(Properties p, String chiave) {
@@ -67,11 +60,5 @@ public record ConfigurazioneLamplast(
             throw new IllegalStateException("Parametro di configurazione mancante: " + chiave);
         }
         return v.trim();
-    }
-
-    @Override
-    public String toString() { // mai stampare password e chiavi nei log
-        return "ConfigurazioneLamplast[societa=" + societa + ", stabilimento=" + stabilimento + ", sapUrl=" + sapUrl
-                + ", sapUtente=" + sapUtente + ", tmAttivo=" + tmAttivo + "]";
     }
 }

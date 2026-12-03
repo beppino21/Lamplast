@@ -3,4 +3,4 @@ target/
 .project
 .settings/
 # configurazione reale con credenziali
-eone-carico.properties
+lamplast-carico.properties

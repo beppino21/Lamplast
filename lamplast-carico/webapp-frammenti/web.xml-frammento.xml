@@ -1,8 +1,8 @@
 <!-- Da inserire nel WEB-INF/web.xml della webapp CaptainCasa -->
 
 <context-param>
-    <param-name>eone.carico.config</param-name>
-    <param-value>${catalina.base}/conf/eone-carico.properties</param-value>
+    <param-name>lamplast.carico.config</param-name>
+    <param-value>${catalina.base}/conf/lamplast-carico.properties</param-value>
 </context-param>
 
 <listener>
@@ -13,8 +13,7 @@
     <servlet-name>CaricoWms</servlet-name>
     <servlet-class>it.eone.carico.wms.CaricoWmsServlet</servlet-class>
     <init-param><param-name>societa</param-name><param-value>1000</param-value></init-param>
-    <!-- meglio non scrivere la chiave qui: valutare la lettura da eone-carico.properties -->
-    <init-param><param-name>apiKey</param-name><param-value>CAMBIARE</param-value></init-param>
+    <!-- la chiave condivisa con FCS sta nella variabile d'ambiente EONE_CARICO_WMS_APIKEY (R16), non qui -->
     <load-on-startup>2</load-on-startup>
 </servlet>
 <servlet-mapping>

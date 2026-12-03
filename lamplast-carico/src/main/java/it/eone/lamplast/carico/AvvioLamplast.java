@@ -16,8 +16,8 @@ import java.nio.file.Path;
  *
  * <pre>
  * &lt;listener&gt;&lt;listener-class&gt;it.eone.lamplast.carico.AvvioLamplast&lt;/listener-class&gt;&lt;/listener&gt;
- * &lt;context-param&gt;&lt;param-name&gt;eone.carico.config&lt;/param-name&gt;
- *     &lt;param-value&gt;${catalina.base}/conf/eone-carico.properties&lt;/param-value&gt;&lt;/context-param&gt;
+ * &lt;context-param&gt;&lt;param-name&gt;lamplast.carico.config&lt;/param-name&gt;
+ *     &lt;param-value&gt;${catalina.base}/conf/lamplast-carico.properties&lt;/param-value&gt;&lt;/context-param&gt;
  * </pre>
  *
  * <p>Il DataSource PostgreSQL arriva da JNDI ({@code java:comp/env/jdbc/eoneCarico}, definito nel context.xml).</p>
@@ -33,7 +33,7 @@ public class AvvioLamplast implements ServletContextListener {
         try {
             ConfigurazioneLamplast config = ConfigurazioneLamplast.da(percorsoConfig(ctx));
             DataSource ds = (DataSource) new InitialContext().lookup(JNDI);
-            ModuloCaricoLamplast modulo = new ModuloCaricoLamplast(config, ds);
+            ModuloCaricoLamplast modulo = new ModuloCaricoLamplast(config, ds, System::getenv);
             ctx.setAttribute(ATTR_MODULO, modulo);
             ctx.setAttribute(CaricoWmsServlet.ATTR_SERVIZIO, modulo.operazioni());
             ctx.log("eOneSuite carico avviato: " + config);
@@ -43,9 +43,9 @@ public class AvvioLamplast implements ServletContextListener {
     }
 
     private static Path percorsoConfig(ServletContext ctx) {
-        String p = ctx.getInitParameter("eone.carico.config");
+        String p = ctx.getInitParameter("lamplast.carico.config");
         if (p == null) {
-            p = "${catalina.base}/conf/eone-carico.properties";
+            p = "${catalina.base}/conf/lamplast-carico.properties";
         }
         String base = System.getProperty("catalina.base", ".");
         return Path.of(p.replace("${catalina.base}", base));

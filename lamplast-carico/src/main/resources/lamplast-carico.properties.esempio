@@ -1,0 +1,17 @@
+# Lamplast - Preparazione carico: configurazione NON segreta.
+# Copiare in ${catalina.base}/conf/lamplast-carico.properties.
+# I segreti stanno SOLO in variabili d'ambiente del Tomcat (setenv), mai qui (R16):
+#   EONE_S4_LAMPLAST_URL     es. https://my434383-api.s4hana.cloud.sap   (sviluppo)
+#   EONE_S4_LAMPLAST_USER    utente di comunicazione
+#   EONE_S4_LAMPLAST_PASSWD  password dell'utente di comunicazione
+#   EONE_CARICO_WMS_APIKEY   chiave condivisa con FCS (header X-Api-Key)
+
+societa=1000
+stabilimento=1000
+
+# Nome del sistema S/4: determina il nome delle variabili EONE_S4_<nome>_*
+sap.sistema=LAMPLAST
+
+# Integrazione TM: false finche' il test della PATCH dei pesi sul Freight Order non e' superato
+tm.attivo=false
+tm.tipoFreightOrder=ZFO1
