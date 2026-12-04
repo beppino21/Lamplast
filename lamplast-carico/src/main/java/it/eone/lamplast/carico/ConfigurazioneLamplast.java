@@ -21,9 +21,7 @@ import java.util.Properties;
 public record ConfigurazioneLamplast(
         String societa,
         String stabilimento,
-        String sapSistema,
-        boolean tmAttivo,
-        String tmTipoFreightOrder) {
+        String sapSistema) {
 
     public static ConfigurazioneLamplast da(Path file) throws IOException {
         Properties p = new Properties();
@@ -49,9 +47,7 @@ public record ConfigurazioneLamplast(
         return new ConfigurazioneLamplast(
                 req(p, "societa"),
                 p.getProperty("stabilimento"),
-                req(p, "sap.sistema"),
-                Boolean.parseBoolean(p.getProperty("tm.attivo", "false")),
-                p.getProperty("tm.tipoFreightOrder", "ZFO1"));
+                req(p, "sap.sistema"));
     }
 
     private static String req(Properties p, String chiave) {

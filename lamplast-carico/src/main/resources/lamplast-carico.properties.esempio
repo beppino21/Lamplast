@@ -12,6 +12,4 @@ stabilimento=1000
 # Nome del sistema S/4: determina il nome delle variabili EONE_S4_<nome>_*
 sap.sistema=LAMPLAST
 
-# Integrazione TM: false finche' il test della PATCH dei pesi sul Freight Order non e' superato
-tm.attivo=false
-tm.tipoFreightOrder=ZFO1
+# TM non si configura qui: FU e Freight Order li genera SAP dalla consegna creata a fine carico.

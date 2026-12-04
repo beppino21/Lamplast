@@ -34,11 +34,6 @@
     </dependency>
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>carico-tm</artifactId>
-      <version>${carico.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>it.eone.carico</groupId>
       <artifactId>carico-wms-rest</artifactId>
       <version>${carico.version}</version>
     </dependency>

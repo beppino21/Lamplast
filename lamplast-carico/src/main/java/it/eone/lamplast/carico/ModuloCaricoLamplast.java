@@ -4,11 +4,9 @@ import it.eone.carico.connector.s4public.ConnettoreSapPe;
 import it.eone.carico.core.persistenza.JdbcViaggioRepository;
 import it.eone.carico.core.persistenza.ViaggioRepository;
 import it.eone.carico.core.porte.ConnettoreSap;
-import it.eone.carico.core.porte.Trasporti;
 import it.eone.carico.core.regole.CalcoloStima;
 import it.eone.carico.core.servizi.OperazioniCaricoService;
 import it.eone.carico.core.servizi.PreparazioneCaricoService;
-import it.eone.carico.tm.TmTrasporti;
 import it.eone.connector.s4public.S4System;
 
 import javax.sql.DataSource;
@@ -31,11 +29,10 @@ public final class ModuloCaricoLamplast {
         S4System s4 = S4System.fromEnv(config.sapSistema(), env);
         ViaggioRepository repo = new JdbcViaggioRepository(dataSource);
         ConnettoreSap sap = new ConnettoreSapPe(s4, config.stabilimento());
-        Trasporti trasporti = config.tmAttivo() ? new TmTrasporti(s4, config.tmTipoFreightOrder()) : Trasporti.NESSUNO;
         this.imballi = new RisolutoreImballiLamplast(s4);
-        this.preparazione = new PreparazioneCaricoService(repo, sap, imballi, new RegoleLamplast(), trasporti,
+        this.preparazione = new PreparazioneCaricoService(repo, sap, imballi, new RegoleLamplast(),
                 new CalcoloStima());
-        this.operazioni = new OperazioniCaricoService(repo, sap, trasporti);
+        this.operazioni = new OperazioniCaricoService(repo, sap);
     }
 
     public ConfigurazioneLamplast config() {
