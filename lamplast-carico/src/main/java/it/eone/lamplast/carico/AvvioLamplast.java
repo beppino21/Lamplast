@@ -1,53 +1,34 @@
 package it.eone.lamplast.carico;
 
+import it.eone.carico.ui.web.AvvioWebCarico;
+import it.eone.carico.ui.web.ConfigurazioneWeb;
 import it.eone.carico.wms.CaricoWmsServlet;
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletContextEvent;
-import jakarta.servlet.ServletContextListener;
 
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
 import javax.sql.DataSource;
-import java.io.IOException;
-import java.nio.file.Path;
 
 /**
- * Avvio dell'applicazione nella webapp CaptainCasa. Registrare in WEB-INF/web.xml:
+ * Avvio della webapp Lamplast (registrato in web.xml). Il lavoro comune (configurazione, database, login,
+ * registrazione delle schermate) lo fa {@link AvvioWebCarico}; qui il nome, l'assemblaggio Lamplast e il servizio
+ * per le API del magazzino.
  *
- * <pre>
- * &lt;listener&gt;&lt;listener-class&gt;it.eone.lamplast.carico.AvvioLamplast&lt;/listener-class&gt;&lt;/listener&gt;
- * &lt;context-param&gt;&lt;param-name&gt;lamplast.carico.config&lt;/param-name&gt;
- *     &lt;param-value&gt;${catalina.base}/conf/lamplast-carico.properties&lt;/param-value&gt;&lt;/context-param&gt;
- * </pre>
- *
- * <p>Il DataSource PostgreSQL arriva da JNDI ({@code java:comp/env/jdbc/eoneCarico}, definito nel context.xml).</p>
+ * <p>Nome "lamplast-carico": file {@code C:\eone\carico\lamplast-carico.properties}, variabili
+ * {@code LAMPLAST_CARICO_DB_PASSWORD} e {@code LAMPLAST_CARICO_OIDC_CLIENT_SECRET}.</p>
  */
-public class AvvioLamplast implements ServletContextListener {
+public class AvvioLamplast extends AvvioWebCarico {
 
     public static final String ATTR_MODULO = "eone.carico.modulo";
-    static final String JNDI = "java:comp/env/jdbc/eoneCarico";
 
     @Override
-    public void contextInitialized(ServletContextEvent evento) {
-        ServletContext ctx = evento.getServletContext();
-        try {
-            ConfigurazioneLamplast config = ConfigurazioneLamplast.da(percorsoConfig(ctx));
-            DataSource ds = (DataSource) new InitialContext().lookup(JNDI);
-            ModuloCaricoLamplast modulo = new ModuloCaricoLamplast(config, ds, System::getenv);
-            ctx.setAttribute(ATTR_MODULO, modulo);
-            ctx.setAttribute(CaricoWmsServlet.ATTR_SERVIZIO, modulo.operazioni());
-            ctx.log("eOneSuite carico avviato: " + config);
-        } catch (IOException | NamingException e) {
-            throw new IllegalStateException("Avvio eOneSuite carico fallito: " + e.getMessage(), e);
-        }
+    protected String nome() {
+        return "lamplast-carico";
     }
 
-    private static Path percorsoConfig(ServletContext ctx) {
-        String p = ctx.getInitParameter("lamplast.carico.config");
-        if (p == null) {
-            p = "${catalina.base}/conf/lamplast-carico.properties";
-        }
-        String base = System.getProperty("catalina.base", ".");
-        return Path.of(p.replace("${catalina.base}", base));
+    @Override
+    protected Servizi assembla(ConfigurazioneWeb config, DataSource dataSource, ServletContext ctx) {
+        ModuloCaricoLamplast modulo = new ModuloCaricoLamplast(config, dataSource, System::getenv);
+        ctx.setAttribute(ATTR_MODULO, modulo);
+        ctx.setAttribute(CaricoWmsServlet.ATTR_SERVIZIO, modulo.operazioni());
+        return new Servizi(modulo.cruscotto(), modulo.viaggi());
     }
 }

@@ -7,24 +7,58 @@
   <groupId>it.eone.lamplast</groupId>
   <artifactId>lamplast-carico</artifactId>
   <version>0.1.0-SNAPSHOT</version>
-  <packaging>jar</packaging>
-  <name>Lamplast - Preparazione carico</name>
-  <description>Personalizzazione Lamplast del modulo eOneSuite carico: imballi dalla tabella custom
-    (senza ripiego su MARM), regole un BPM per destinatario, configurazione e avvio nella webapp.
-    Progetto CLIENTE: vive fuori da eonesuite e dipende dai JAR it.eone.carico.</description>
+  <packaging>war</packaging>
+  <name>Lamplast - Preparazione carico (webapp)</name>
+  <description>Webapp Lamplast del modulo eOneSuite carico: monta le schermate standard (carico-ui) con gli
+    adattatori Lamplast (imballi ZIMBAL, regole un BPM per destinatario) e le API per il magazzino.
+    Progetto CLIENTE: vive fuori da eonesuite e dipende dai JAR it.eone.carico (mvn install dalla radice prima).</description>
+
+  <repositories>
+    <repository>
+      <id>org.eclnt</id>
+      <url>https://www.captaincasa.com/mavenrepository</url>
+    </repository>
+  </repositories>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <junit.version>5.11.4</junit.version>
+    <!-- stessa versione di ewfserver e carico-web -->
+    <cc.version>20261019</cc.version>
     <carico.version>0.1.0-SNAPSHOT</carico.version>
   </properties>
 
+  <dependencyManagement>
+    <dependencies>
+      <!-- prima di CaptainCasa: versioni di JUnit allineate (vedi carico-ui) -->
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.eclnt</groupId>
+        <artifactId>eclntjsfserver_jakarta-bom</artifactId>
+        <version>${cc.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
   <dependencies>
-    <!-- mvn install dalla radice eonesuite prima -->
+    <dependency>
+      <groupId>org.eclnt</groupId>
+      <artifactId>eclntjsfserverRISC_jakarta</artifactId>
+      <version>${cc.version}</version>
+    </dependency>
+    <!-- schermate standard e cornice web (login, pool, driver PostgreSQL) -->
     <dependency>
       <groupId>it.eone.carico</groupId>
-      <artifactId>carico-core</artifactId>
+      <artifactId>carico-ui</artifactId>
       <version>${carico.version}</version>
     </dependency>
     <dependency>
@@ -47,13 +81,18 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
-      <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
 
   <build>
+    <finalName>lamplast-carico</finalName>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.3.1</version>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

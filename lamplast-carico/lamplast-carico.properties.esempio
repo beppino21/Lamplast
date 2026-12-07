@@ -1,0 +1,33 @@
+# Lamplast - Preparazione carico: configurazione NON segreta.
+# Copiare in C:\eone\carico\lamplast-carico.properties (Linux: /opt/eone/carico/lamplast-carico.properties).
+# Altro percorso: -Dlamplast-carico.config=... in setenv.
+#
+# I segreti stanno SOLO in variabili d'ambiente del Tomcat (setenv), mai qui (R16):
+#   LAMPLAST_CARICO_DB_PASSWORD          password di carico_app
+#   LAMPLAST_CARICO_OIDC_CLIENT_SECRET   segreto del client Keycloak (solo se oidc.issuer e' impostato)
+#   EONE_S4_<sap.sistema>_URL / _USER / _PASSWD   collegamento a S/4 (connettore comune)
+#   EONE_CARICO_WMS_APIKEY               chiave condivisa con FCS per le API del magazzino (header X-Api-Key)
+# Se nel file compare una chiave segreta l'avvio si ferma.
+
+societa=1000
+# divisione (es. PL01 sul tenant di test), non la societa'
+stabilimento=PL01
+# nome del sistema S/4: determina le variabili EONE_S4_<nome>_* (es. S4DEV, come carico-web sul tenant di test)
+sap.sistema=S4DEV
+
+# --- PostgreSQL (schema carico_core) ---
+db.url=jdbc:postgresql://localhost:5432/eone
+db.utente=carico_app
+db.pool=10
+
+# --- Accesso: uno dei due ---
+# 1) Keycloak. Nel client: "Valid redirect URIs" http://localhost:<porta>/lamplast-carico/oidc/callback
+#    e "Valid post logout redirect URIs" http://localhost:<porta>/lamplast-carico/*
+# oidc.issuer=http://localhost:8080/realms/eone
+# oidc.client=lamplast-carico
+# app.baseUrl=
+#
+# 2) SOLO SVILUPPO sul proprio PC: ingresso senza login con questo nome. Ignorato con oidc.issuer.
+accesso.sviluppo=sviluppo
+
+# TM non si configura qui: FU e Freight Order li genera SAP dalla consegna creata a fine carico.
