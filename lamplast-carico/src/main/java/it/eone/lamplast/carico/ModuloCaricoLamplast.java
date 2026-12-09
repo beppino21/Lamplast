@@ -1,6 +1,7 @@
 package it.eone.lamplast.carico;
 
 import it.eone.carico.connector.s4public.ConnettoreSapPe;
+import it.eone.carico.core.persistenza.JdbcRegistro;
 import it.eone.carico.core.persistenza.JdbcViaggioRepository;
 import it.eone.carico.core.persistenza.ViaggioRepository;
 import it.eone.carico.core.porte.ConnettoreSap;
@@ -39,7 +40,8 @@ public final class ModuloCaricoLamplast {
         this.preparazione = new PreparazioneCaricoService(repo, sap, imballi, regole, new CalcoloStima());
         this.cruscotto = new CruscottoService(repo, sap, preparazione, regole);
         this.viaggi = new GestioneViaggiService(repo, preparazione);
-        this.operazioni = new OperazioniCaricoService(repo, sap);
+        this.operazioni = new OperazioniCaricoService(repo, sap, new JdbcRegistro(dataSource),
+                config.uscitaMerciAutomatica());
     }
 
     public ConfigurazioneWeb config() {
@@ -60,7 +62,7 @@ public final class ModuloCaricoLamplast {
         return viaggi;
     }
 
-    /** Per gli endpoint REST del magazzino e la spedizione finale. */
+    /** Per gli endpoint REST del magazzino, il carico manuale dall'ufficio e la spedizione finale. */
     public OperazioniCaricoService operazioni() {
         return operazioni;
     }

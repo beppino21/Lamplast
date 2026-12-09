@@ -29,6 +29,6 @@ public class AvvioLamplast extends AvvioWebCarico {
         ModuloCaricoLamplast modulo = new ModuloCaricoLamplast(config, dataSource, System::getenv);
         ctx.setAttribute(ATTR_MODULO, modulo);
         ctx.setAttribute(CaricoWmsServlet.ATTR_SERVIZIO, modulo.operazioni());
-        return new Servizi(modulo.cruscotto(), modulo.viaggi());
+        return new Servizi(modulo.cruscotto(), modulo.viaggi(), modulo.operazioni());
     }
 }

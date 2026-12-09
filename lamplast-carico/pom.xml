@@ -9,8 +9,9 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>war</packaging>
   <name>Lamplast - Preparazione carico (webapp)</name>
-  <description>Webapp Lamplast del modulo eOneSuite carico: monta le schermate standard (carico-ui) con gli
-    adattatori Lamplast (imballi ZIMBAL, regole un BPM per destinatario) e le API per il magazzino.
+  <description>Webapp Lamplast del modulo eOneSuite carico, costruita SOPRA la webapp standard carico-web (overlay):
+    aggiunge gli adattatori Lamplast (imballi ZIMBAL, regole un BPM per destinatario), le API per il magazzino e
+    solo le pagine che Lamplast sostituisce.
     Progetto CLIENTE: vive fuori da eonesuite e dipende dai JAR it.eone.carico (mvn install dalla radice prima).</description>
 
   <repositories>
@@ -55,7 +56,15 @@
       <artifactId>eclntjsfserverRISC_jakarta</artifactId>
       <version>${cc.version}</version>
     </dependency>
-    <!-- schermate standard e cornice web (login, pool, driver PostgreSQL) -->
+    <!-- STRATO STANDARD: la webapp carico-web (pagine, classi delle pagine, configurazione CaptainCasa).
+         Maven la fonde sotto questo progetto (overlay): un file presente qui sostituisce quello standard. -->
+    <dependency>
+      <groupId>it.eone.carico</groupId>
+      <artifactId>carico-web</artifactId>
+      <version>${carico.version}</version>
+      <type>war</type>
+    </dependency>
+    <!-- avvio comune delle webapp (AvvioWebCarico, configurazione, sessione) -->
     <dependency>
       <groupId>it.eone.carico</groupId>
       <artifactId>carico-ui</artifactId>
@@ -92,6 +101,19 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.3.1</version>
+        <configuration>
+          <overlays>
+            <!-- prima i file di questo progetto (vincono), poi lo standard -->
+            <overlay>
+              <groupId>it.eone.carico</groupId>
+              <artifactId>carico-web</artifactId>
+              <excludes>
+                <!-- l'avvio e l'assemblaggio della webapp standard non servono qui: c'e' AvvioLamplast -->
+                <exclude>WEB-INF/classes/it/eone/carico/web/**</exclude>
+              </excludes>
+            </overlay>
+          </overlays>
+        </configuration>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

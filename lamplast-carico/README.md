@@ -3,8 +3,17 @@
 Webapp e personalizzazione Lamplast del prodotto eOneSuite "Preparazione carico" (`eonesuite/carico`).
 È un progetto cliente: vive fuori da eonesuite, per esempio in `C:\cc_eone\lamplast-carico`.
 
-È la **webapp Lamplast**: monta le schermate e la cornice standard del jar `carico-ui` (cruscotto, Gestione
-Viaggi, pagina principale, menu, login) e ci mette gli adattatori Lamplast. Pagine sostituite: nessuna (R27).
+È la **webapp Lamplast**, costruita **sopra** la webapp standard `carico-web` (overlay Maven del war): Maven
+fonde i due strati e, dove un file c'è in entrambi, vince quello di Lamplast. Qui ci sono solo gli adattatori
+Lamplast, l'avvio, il `web.xml` e le pagine sostituite (R27).
+
+| Pagina sostituita | Perché |
+|---|---|
+| `Menu.xml` | prova dell'overlay (9/12): titolo "Lamplast – …" |
+
+**Si sostituiscono pezzi interi, non si modifica lo standard dall'interno:** una classe Java con lo stesso nome e
+pacchetto di una standard la rimpiazzerebbe, ed è vietato (sarebbe una modifica). Serve un comportamento diverso
+nel nucleo? Si chiede un punto di estensione (interfaccia) nello standard.
 
 | Classe | Ruolo |
 |---|---|
@@ -15,7 +24,8 @@ Viaggi, pagina principale, menu, login) e ci mette gli adattatori Lamplast. Pagi
 
 ## Build
 
-1. `mvn clean install` dalla radice di eonesuite, che installa i JAR `it.eone.carico` e `it.eone:eone-web`.
+1. `mvn clean install` dalla radice di eonesuite, che installa i JAR `it.eone.carico`, `it.eone:eone-web` e il
+   war `carico-web` (lo strato standard).
 2. `mvn clean install` in questo progetto: produce `target/lamplast-carico.war`.
 
 ## Avvio sul PC di sviluppo
@@ -32,8 +42,9 @@ Viaggi, pagina principale, menu, login) e ci mette gli adattatori Lamplast. Pagi
 4. Deploy nello stesso Tomcat con `deploy_lamplast_carico.bat` (il Deploy del Toolset, per questo progetto, non
    copia ancora la build Maven), poi `http://localhost:<porta>/lamplast-carico/`.
 
-Le pagine non si vedono nel Toolset da questo progetto: sono quelle standard del jar `carico-ui` e si aprono dal
-progetto `carico-web`. Qui compariranno solo le pagine che Lamplast sostituisce (stesso nome in `src/main/resources`).
+Nel Toolset questo progetto mostra solo le pagine sostituite. Per sostituirne un'altra: copiarla da
+`carico-web/src/main/resources` nello stesso percorso qui, poi modificarla. Le pagine standard si guardano dal
+progetto `carico-web`; il risultato fuso è in `target/lamplast-carico` (solo da guardare).
 
 Gli imballi si leggono da ZIMBAL sul tenant: cliente e materiale senza zeri iniziali, quantità per collo e
 numerosità maggiori di zero, tare in ZIMBAL_1 (collo) e ZIMBAL_2 (bancale). Le tare restano in memoria: dopo una
