@@ -34,7 +34,7 @@ public final class ModuloCaricoLamplast {
         this.config = config;
         S4System s4 = S4System.fromEnv(config.sapSistema(), env);
         ViaggioRepository repo = new JdbcViaggioRepository(dataSource);
-        ConnettoreSap sap = new ConnettoreSapPe(s4, config.stabilimento());
+        ConnettoreSap sap = new ConnettoreSapPe(s4, config.stabilimento(), config.tipiOrdine());
         RegoleLamplast regole = new RegoleLamplast();
         this.imballi = new RisolutoreImballiLamplast(s4);
         this.preparazione = new PreparazioneCaricoService(repo, sap, imballi, regole, new CalcoloStima());

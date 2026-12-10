@@ -20,7 +20,7 @@ class RegoleLamplastTest {
     private static SchedulazioneAperta s(String dest) {
         return new SchedulazioneAperta(new RiferimentoSchedulazione("625", "10", "1"), "1000076", dest,
                 "A62915", "", BigDecimal.TEN, BigDecimal.TEN, "KG", LocalDate.now(), "ZOC",
-                "PL01", "SP01", null, null, "06", null, null);
+                "PL01", "SP01", null, null, "06", null, null, null);
     }
 
     @Test

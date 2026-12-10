@@ -39,8 +39,17 @@ nel nucleo? Si chiede un punto di estensione (interfaccia) nello standard.
    rem le stesse EONE_S4_S4DEV_* di carico-web, se sap.sistema=S4DEV
    rem facoltativa: set "EONE_CARICO_WMS_APIKEY=..."   (API per FCS)
    ```
-4. Deploy nello stesso Tomcat con `deploy_lamplast_carico.bat` (il Deploy del Toolset, per questo progetto, non
-   copia ancora la build Maven), poi `http://localhost:<porta>/lamplast-carico/`.
+4. Il Tomcat è quello del **Toolset Lamplast** (`C:\CC_20260331_lamplast\server\tomcat`), dedicato alle
+   applicazioni Lamplast: il prodotto (eOneSuite) gira nel suo, e i due comunicano solo tramite `.m2`. I segreti
+   del punto 3 vanno nel `setenv.bat` di questo Tomcat. In sviluppo entrambi usano la porta 50000 (standard
+   CaptainCasa): uno acceso per volta.
+5. Deploy a Tomcat fermo con `deploy_lamplast_carico.bat` (il Deploy del Toolset, per questo progetto, non copia
+   la build Maven), poi avvio e `http://localhost:50000/lamplast-carico/`.
+
+Versioni CaptainCasa: il war porta il runtime 20261019 (lo stesso di `carico-web`, su cui è costruito
+l'overlay), anche se il Toolset Lamplast è 20260331. A runtime conta solo il war. Il painter 20260331 sulle
+pagine sostituite va controllato; se dà problemi, si aggiorna il Toolset Lamplast. Non si abbassa la versione
+del war: le classi delle pagine standard sono compilate per la 20261019.
 
 Nel Toolset questo progetto mostra solo le pagine sostituite. Per sostituirne un'altra: copiarla da
 `carico-web/src/main/resources` nello stesso percorso qui, poi modificarla. Le pagine standard si guardano dal
