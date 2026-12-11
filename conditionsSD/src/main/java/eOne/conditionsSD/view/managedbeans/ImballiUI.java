@@ -55,7 +55,11 @@ public class ImballiUI extends PageBean implements Serializable {
             return row.specificity == Imbal3ReadClient.Specificity.GENERIC ? "Generico" : "Specifico";
         }
         public String getImballoText() { return row.getImballoText("IT"); }
-        /** Codice imballo composto: Imballo 1 (collo) + Imballo 2 (bancale), es. Z5E2CC. */
+        /** Codice Imballo 1 (collo, ZIMBAL_1). */
+        public String getCodImballo1() { return row.codImballo  == null ? "" : row.codImballo.trim(); }
+        /** Codice Imballo 2 (bancale allestito, ZIMBAL_2). */
+        public String getCodImballo2() { return row.codImballo2 == null ? "" : row.codImballo2.trim(); }
+        /** Codice imballo completo dell'associazione ZIMBAL_3: Imballo 1 + Imballo 2, es. Z5E2CC. */
         public String getCodiceImballo() {
             String c1 = row.codImballo  == null ? "" : row.codImballo.trim();
             String c2 = row.codImballo2 == null ? "" : row.codImballo2.trim();
@@ -66,6 +70,13 @@ public class ImballiUI extends PageBean implements Serializable {
         public String getNumerosita()  { return row.numerosita > 0 ? String.valueOf(row.numerosita) : ""; }
         public String getTaraColloText()   { return PesoImballo.formatTara(taraCollo); }
         public String getTaraBancaleText() { return PesoImballo.formatTara(taraBancale); }
+        /** Peso del solo imballo di un bancale pieno: numerosita' * tara collo + tara bancale. */
+        public String getTaraTotaleText() {
+            return PesoImballo.formatKg(PesoImballo.taraImballoTotale(row.numerosita, taraCollo, taraBancale));
+        }
+        public String getTaraTotaleFont() {
+            return PesoImballo.taraImballoTotale(row.numerosita, taraCollo, taraBancale) == null ? "color:#CC0000" : "";
+        }
         public String getLordoBancaleText() {
             return PesoImballo.formatKg(PesoImballo.lordoBancalePieno(
                 java.math.BigDecimal.valueOf(row.quantita), row.meins, row.numerosita, taraCollo, taraBancale));

@@ -12,6 +12,7 @@ import java.util.Locale;
  *
  *   tara collo            = tara ZIMBAL_1
  *   tara bancale          = tara ZIMBAL_2 (per bancale, gia' allestito)
+ *   tara imballo totale   = numerosita * tara collo + tara bancale
  *   lordo bancale pieno   = numerosita * (quantita per collo + tara collo) + tara bancale
  *
  * Regola: una tara mancante (null) o a zero NON vale zero. Il risultato e' null
@@ -28,6 +29,20 @@ public final class PesoImballo {
     /** true se la tara e' utilizzabile per un calcolo. */
     public static boolean taraValida(BigDecimal tara) {
         return tara != null && tara.signum() > 0;
+    }
+
+    /**
+     * Peso complessivo dell'imballo di un bancale pieno (solo imballo, senza merce), in kg:
+     * numerosita' colli * tara collo + tara bancale. Non dipende dall'UM della quantita'.
+     * Null se manca la numerosita' o una delle due tare.
+     */
+    public static BigDecimal taraImballoTotale(int numerosita, BigDecimal taraCollo, BigDecimal taraBancale) {
+        if (numerosita <= 0 || !taraValida(taraCollo) || !taraValida(taraBancale)) {
+            return null;
+        }
+        return taraCollo.multiply(BigDecimal.valueOf(numerosita))
+                .add(taraBancale)
+                .setScale(3, RoundingMode.HALF_UP);
     }
 
     /**

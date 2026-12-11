@@ -2,6 +2,7 @@ package eOne.rettifiche309.sap;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -13,8 +14,11 @@ import eOne.rettifiche309.model.Rettifica;
  * Registrazione del 309 con API_MATERIAL_DOCUMENT_SRV (OData V2, SAP_COM_0108).
  *
  * Testata: GoodsMovementCode 04 (trasferimento), data registrazione = data documento.
- * Posizione: 309 con origine in Material/Plant/StorageLocation/Batch e destinazione
- * nei campi IssgOrRcvg* / IssuingOrReceiving*.
+ * Posizioni: una per riga Excel, 309 con origine in Material/Plant/StorageLocation/Batch
+ * e destinazione nei campi IssgOrRcvg* / IssuingOrReceiving*.
+ *
+ * Un documento con piu' posizioni e' "tutto o niente": se SAP rifiuta una posizione,
+ * non registra nessuna delle altre.
  */
 public class MaterialDocumentService
 {
@@ -35,9 +39,13 @@ public class MaterialDocumentService
         Posted(String doc, String year) { this.materialDocument = doc; this.year = year; }
     }
 
-    public Posted post309(Rettifica x) throws SapException
+    /**
+     * Registra un documento con una posizione per ogni riga.
+     * Tutte le righe devono avere la stessa data di registrazione (garantito dal chiamante).
+     */
+    public Posted post309(List<Rettifica> rows, String headerText) throws SapException
     {
-        JsonNode d = m_client.post(SERVICE, ENTITY, buildPayload(x));
+        JsonNode d = m_client.post(SERVICE, ENTITY, buildPayload(rows, headerText));
         String doc = d.path("MaterialDocument").asText("");
         String year = d.path("MaterialDocumentYear").asText("");
         if (doc.isEmpty())
@@ -47,33 +55,35 @@ public class MaterialDocumentService
     }
 
     /** Pubblico per poterlo loggare / testare senza inviarlo. */
-    public static ObjectNode buildPayload(Rettifica x)
+    public static ObjectNode buildPayload(List<Rettifica> rows, String headerText)
     {
+        Rettifica first = rows.get(0);
         ObjectNode h = ODataClient.json().createObjectNode();
-        String date = odataDate(x.getPostingDate());
+        String date = odataDate(first.getPostingDate());
         h.put("PostingDate", date);
         h.put("DocumentDate", date);
         h.put("GoodsMovementCode", "04");
-        if (x.getHeaderText() != null)
-            h.put("MaterialDocumentHeaderText", x.getHeaderText());
+        if (headerText != null)
+            h.put("MaterialDocumentHeaderText", headerText);
 
-        ObjectNode i = ODataClient.json().createObjectNode();
-        i.put("GoodsMovementType", "309");
-        i.put("Material", x.getMaterialFrom());
-        i.put("Plant", x.getPlantFrom());
-        i.put("StorageLocation", x.getSlocFrom());
-        putIfNotEmpty(i, "Batch", x.getBatchFrom());
-        i.put("IssgOrRcvgMaterial", x.getMaterialTo());
-        i.put("IssuingOrReceivingPlant", x.getPlantTo());
-        i.put("IssuingOrReceivingStorageLoc", x.getSlocTo());
-        putIfNotEmpty(i, "IssgOrRcvgBatch", x.getBatchTo());
-        i.put("QuantityInEntryUnit", x.getQuantity().toPlainString());
-        i.put("EntryUnit", x.getSapUom());
-        i.put("MaterialDocumentItemText", "Rettifica 309 - riga Excel " + x.getExcelRow());
-
-        ObjectNode items = h.putObject("to_MaterialDocumentItem");
-        ArrayNode results = items.putArray("results");
-        results.add(i);
+        ArrayNode results = h.putObject("to_MaterialDocumentItem").putArray("results");
+        for (Rettifica x : rows)
+        {
+            ObjectNode i = results.addObject();
+            i.put("GoodsMovementType", "309");
+            i.put("Material", x.getMaterialFrom());
+            i.put("Plant", x.getPlantFrom());
+            i.put("StorageLocation", x.getSlocFrom());
+            putIfNotEmpty(i, "Batch", x.getBatchFrom());
+            i.put("IssgOrRcvgMaterial", x.getMaterialTo());
+            i.put("IssuingOrReceivingPlant", x.getPlantTo());
+            i.put("IssuingOrReceivingStorageLoc", x.getSlocTo());
+            putIfNotEmpty(i, "IssgOrRcvgBatch", x.getBatchTo());
+            i.put("QuantityInEntryUnit", x.getQuantity().toPlainString());
+            i.put("EntryUnit", x.getSapUom());
+            // identifica la riga Excel anche quando il documento ha piu' posizioni
+            i.put("MaterialDocumentItemText", "Rettifica 309 - riga Excel " + x.getExcelRow());
+        }
         return h;
     }
 

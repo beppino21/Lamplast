@@ -1,88 +1,114 @@
-<?xml version="1.0" encoding="utf-8"?>
 <t:layoutdefinition xmlns:t="http://www.captaincasa.com/controllibrary/t" >
 
-<t:rowtitlebar id="g_1" text="Rettifiche 309 da Excel" />
-<t:rowbodypane id="g_2" >
-<t:row id="g_3" rendered="#{d.Rettifiche309UI.renderedConfigError}" >
-<t:label id="g_4" foreground="#C00000" text="#{d.Rettifiche309UI.configError}" width="100%" />
-</t:row>
-<t:row id="g_10" >
-<t:label id="g_11" text="Sistema SAP" width="120" />
-<t:combobox id="g_12" flush="true" validvaluesbinding="#{d.Rettifiche309UI.systemsVvb}" value="#{d.Rettifiche309UI.systemId}" width="380" />
-<t:coldistance id="g_13" width="20" />
-<t:label id="g_14" background="#C00000" foreground="#FFFFFF" rendered="#{d.Rettifiche309UI.productive}" text="SISTEMA PRODUTTIVO" />
-</t:row>
-<t:row id="g_15" >
-<t:label id="g_16" text="Operatore" width="120" />
-<t:field id="g_17" text="#{d.Rettifiche309UI.operator}" width="380" />
-</t:row>
-<t:rowdistance id="g_18" height="10" />
-<t:row id="g_20" >
-<t:fileuploadbutton id="g_21" actionListener="#{d.Rettifiche309UI.onUpload}" fileextensions="xlsx" text="Carica Excel..." width="150" />
-<t:coldistance id="g_22" width="10" />
-<t:button id="g_23" actionListener="#{d.Rettifiche309UI.onVerify}" enabled="#{d.Rettifiche309UI.enabledVerify}" text="Verifica" width="120" />
-<t:coldistance id="g_24" width="10" />
-<t:button id="g_25" actionListener="#{d.Rettifiche309UI.onRegister}" enabled="#{d.Rettifiche309UI.enabledRegister}" text="Registra in SAP" width="150" />
-<t:coldistance id="g_26" width="30" />
-<t:filedownloadbutton id="g_27" rendered="#{d.Rettifiche309UI.renderedDownloads}" text="Scarica Excel di esito" url="#{d.Rettifiche309UI.esitoUrl}" width="180" />
-<t:coldistance id="g_28" width="10" />
-<t:filedownloadbutton id="g_29" rendered="#{d.Rettifiche309UI.renderedDownloads}" text="Scarica log" url="#{d.Rettifiche309UI.logUrl}" width="120" />
-</t:row>
-<t:rowdistance id="g_30" height="5" />
-<t:row id="g_31" >
-<t:label id="g_32" text="#{d.Rettifiche309UI.fileInfo}" width="100%" />
-</t:row>
-<t:row id="g_33" >
-<t:label id="g_34" text="#{d.Rettifiche309UI.verifyInfo}" width="100%" />
-</t:row>
-<t:row id="g_35" >
-<t:label id="g_36" text="#{d.Rettifiche309UI.runInfo}" width="100%" />
-</t:row>
-<t:rowdistance id="g_37" height="5" />
-<t:row id="g_40" >
-<t:fixgrid id="g_41" drawoddevenrows="true" height="100%" objectbinding="#{d.Rettifiche309UI.grid}" persistid="rettifiche309grid" sbvisibleamount="25" width="100%" >
-<t:gridcol id="g_42" sortreference=".{bean.excelRow}" text="Riga" width="50" >
-<t:label id="g_43" text=".{bean.excelRow}" />
-</t:gridcol>
-<t:gridcol id="g_44" sortreference=".{statoText}" text="Stato" width="110" >
-<t:label id="g_45" foreground=".{statoColor}" text=".{statoText}" />
-</t:gridcol>
-<t:gridcol id="g_46" text="Data reg." width="85" >
-<t:label id="g_47" text=".{dataText}" />
-</t:gridcol>
-<t:gridcol id="g_48" sortreference=".{bean.materialFrom}" text="Mat. origine" width="120" >
-<t:label id="g_49" text=".{bean.materialFrom}" />
-</t:gridcol>
-<t:gridcol id="g_50" text="Div / Mag orig." width="95" >
-<t:label id="g_51" text=".{origine}" />
-</t:gridcol>
-<t:gridcol id="g_52" text="Partita orig." width="100" >
-<t:label id="g_53" text=".{bean.batchFrom}" />
-</t:gridcol>
-<t:gridcol id="g_54" sortreference=".{bean.materialTo}" text="Mat. destinazione" width="120" >
-<t:label id="g_55" text=".{bean.materialTo}" />
-</t:gridcol>
-<t:gridcol id="g_56" text="Div / Mag dest." width="95" >
-<t:label id="g_57" text=".{destinazione}" />
-</t:gridcol>
-<t:gridcol id="g_58" text="Partita dest." width="100" >
-<t:label id="g_59" text=".{bean.batchTo}" />
-</t:gridcol>
-<t:gridcol id="g_60" align="right" text="Quantità" width="80" >
-<t:label id="g_61" align="right" text=".{quantitaText}" />
-</t:gridcol>
-<t:gridcol id="g_62" text="UM" width="45" >
-<t:label id="g_63" text=".{bean.uom}" />
-</t:gridcol>
-<t:gridcol id="g_64" text="Documento" width="110" >
-<t:label id="g_65" text=".{documento}" />
-</t:gridcol>
-<t:gridcol id="g_66" text="Messaggi" width="100%" >
-<t:label id="g_67" text=".{messaggio}" tooltip=".{messaggio}" />
-</t:gridcol>
-</t:fixgrid>
-</t:row>
-</t:rowbodypane>
-<t:rowstatusbar id="g_90" />
+    <t:rowtitlebar id="g_1" text="Rettifiche 309 da Excel" />
+
+    <t:rowbodypane id="g_2" >
+
+        <t:row id="g_3" rendered="#{d.Rettifiche309UI.renderedConfigError}" >
+            <t:label id="g_4" text="#{d.Rettifiche309UI.configError}" foreground="#C00000" width="100%" />
+        </t:row>
+
+        <!-- sistema e operatore -->
+        <t:row id="g_10" >
+            <t:label id="g_11" text="Sistema SAP" width="120" />
+            <t:combobox id="g_12" value="#{d.Rettifiche309UI.systemId}"
+                        validvaluesbinding="#{d.Rettifiche309UI.systemsVvb}" flush="true" width="380" />
+            <t:coldistance id="g_13" width="20" />
+            <t:label id="g_14" text="SISTEMA PRODUTTIVO" foreground="#FFFFFF" background="#C00000"
+                     rendered="#{d.Rettifiche309UI.productive}" />
+        </t:row>
+        <t:row id="g_15" >
+            <t:label id="g_16" text="Operatore" width="120" />
+            <t:field id="g_17" text="#{d.Rettifiche309UI.operator}" width="380" />
+        </t:row>
+        <t:row id="g_70" >
+            <t:label id="g_71" text="Max mov. per doc." width="120" />
+            <t:formattedfield id="g_72" value="#{d.Rettifiche309UI.maxPerDoc}" format="int" width="80" align="right" />
+            <t:coldistance id="g_73" width="10" />
+            <t:label id="g_74" text="1 = un documento per riga (max 999)" foreground="#808080" />
+        </t:row>
+
+        <t:rowdistance id="g_18" height="10" />
+
+        <!-- comandi -->
+        <t:row id="g_20" >
+            <t:fileuploadbutton id="g_21" text="Carica Excel..." fileextensions="xlsx"
+                                actionListener="#{d.Rettifiche309UI.onUpload}" width="150" />
+            <t:coldistance id="g_22" width="10" />
+            <t:button id="g_23" text="Verifica" actionListener="#{d.Rettifiche309UI.onVerify}"
+                      enabled="#{d.Rettifiche309UI.enabledVerify}" width="120" />
+            <t:coldistance id="g_24" width="10" />
+            <t:button id="g_25" text="Registra in SAP" actionListener="#{d.Rettifiche309UI.onRegister}"
+                      enabled="#{d.Rettifiche309UI.enabledRegister}" width="150" />
+            <t:coldistance id="g_26" width="30" />
+            <t:filedownloadbutton id="g_27" text="Scarica Excel di esito" url="#{d.Rettifiche309UI.esitoUrl}"
+                                  rendered="#{d.Rettifiche309UI.renderedDownloads}" width="180" />
+            <t:coldistance id="g_28" width="10" />
+            <t:filedownloadbutton id="g_29" text="Scarica log" url="#{d.Rettifiche309UI.logUrl}"
+                                  rendered="#{d.Rettifiche309UI.renderedDownloads}" width="120" />
+        </t:row>
+
+        <t:rowdistance id="g_30" height="5" />
+        <t:row id="g_31" >
+            <t:label id="g_32" text="#{d.Rettifiche309UI.fileInfo}" width="100%" />
+        </t:row>
+        <t:row id="g_33" >
+            <t:label id="g_34" text="#{d.Rettifiche309UI.verifyInfo}" width="100%" />
+        </t:row>
+        <t:row id="g_35" >
+            <t:label id="g_36" text="#{d.Rettifiche309UI.runInfo}" width="100%" />
+        </t:row>
+
+        <t:rowdistance id="g_37" height="5" />
+
+        <!-- righe -->
+        <t:row id="g_40" >
+            <t:fixgrid id="g_41" objectbinding="#{d.Rettifiche309UI.grid}" sbvisibleamount="25"
+                       width="100%" height="100%" persistid="rettifiche309grid" drawoddevenrows="true" >
+                <t:gridcol id="g_42" text="Riga" width="50" sortreference=".{bean.excelRow}" >
+                    <t:label id="g_43" text=".{bean.excelRow}" />
+                </t:gridcol>
+                <t:gridcol id="g_44" text="Stato" width="110" sortreference=".{statoText}" >
+                    <t:label id="g_45" text=".{statoText}" foreground=".{statoColor}" />
+                </t:gridcol>
+                <t:gridcol id="g_46" text="Data reg." width="85" >
+                    <t:label id="g_47" text=".{dataText}" />
+                </t:gridcol>
+                <t:gridcol id="g_48" text="Mat. origine" width="120" sortreference=".{bean.materialFrom}" >
+                    <t:label id="g_49" text=".{bean.materialFrom}" />
+                </t:gridcol>
+                <t:gridcol id="g_50" text="Div / Mag orig." width="95" >
+                    <t:label id="g_51" text=".{origine}" />
+                </t:gridcol>
+                <t:gridcol id="g_52" text="Partita orig." width="100" >
+                    <t:label id="g_53" text=".{bean.batchFrom}" />
+                </t:gridcol>
+                <t:gridcol id="g_54" text="Mat. destinazione" width="120" sortreference=".{bean.materialTo}" >
+                    <t:label id="g_55" text=".{bean.materialTo}" />
+                </t:gridcol>
+                <t:gridcol id="g_56" text="Div / Mag dest." width="95" >
+                    <t:label id="g_57" text=".{destinazione}" />
+                </t:gridcol>
+                <t:gridcol id="g_58" text="Partita dest." width="100" >
+                    <t:label id="g_59" text=".{bean.batchTo}" />
+                </t:gridcol>
+                <t:gridcol id="g_60" text="Quantità" width="80" align="right" >
+                    <t:label id="g_61" text=".{quantitaText}" align="right" />
+                </t:gridcol>
+                <t:gridcol id="g_62" text="UM" width="45" >
+                    <t:label id="g_63" text=".{bean.uom}" />
+                </t:gridcol>
+                <t:gridcol id="g_64" text="Documento" width="110" >
+                    <t:label id="g_65" text=".{documento}" />
+                </t:gridcol>
+                <t:gridcol id="g_66" text="Messaggi" width="100%" >
+                    <t:label id="g_67" text=".{messaggio}" tooltip=".{messaggio}" />
+                </t:gridcol>
+            </t:fixgrid>
+        </t:row>
+
+    </t:rowbodypane>
+
+    <t:rowstatusbar id="g_90" />
 
 </t:layoutdefinition>

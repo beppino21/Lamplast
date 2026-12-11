@@ -104,6 +104,7 @@ public class Rettifiche309UI
     private final ValidValuesBinding m_systemsVvb = new ValidValuesBinding();
     private String m_systemId;
     private String m_operator;
+    private Integer m_maxPerDoc = 1;
     private String m_configError;
 
     private byte[] m_fileContent;
@@ -166,6 +167,10 @@ public class Rettifiche309UI
 
     public String getOperator() { return m_operator; }
     public void setOperator(String value) { m_operator = value == null ? null : value.trim(); }
+
+    /** Numero massimo di posizioni (righe) per documento materiale: 1..999, default 1. */
+    public Integer getMaxPerDoc() { return m_maxPerDoc; }
+    public void setMaxPerDoc(Integer value) { m_maxPerDoc = value; }
 
     public String getConfigError() { return m_configError; }
     public boolean getRenderedConfigError() { return m_configError != null; }
@@ -299,9 +304,16 @@ public class Rettifiche309UI
             Statusbar.outputError("Indicare l'operatore (viene scritto nel log)");
             return;
         }
+        if (m_maxPerDoc == null || m_maxPerDoc < 1 || m_maxPerDoc > Poster.MAX_ITEMS_LIMIT)
+        {
+            Statusbar.outputError("Max movimenti per documento: indicare un valore da 1 a " + Poster.MAX_ITEMS_LIMIT);
+            return;
+        }
         long n = Poster.countRegistrabili(m_rows);
         long err = m_rows.stream().filter(r -> r.getStato() == Stato.ERRORE).count();
-        String text = "Registrare " + n + " movimenti 309 (un documento per riga) sul sistema\n\n"
+        String text = "Registrare " + n + " movimenti 309 "
+            + (m_maxPerDoc == 1 ? "(un documento per riga)" : "(fino a " + m_maxPerDoc + " per documento, raggruppati per data)")
+            + " sul sistema\n\n"
             + system.describe() + "\n\n"
             + (err > 0 ? err + " righe in errore NON verranno inviate.\n\n" : "")
             + (system.isProductive() ? "ATTENZIONE: SISTEMA PRODUTTIVO.\n\n" : "")
@@ -323,6 +335,7 @@ public class Rettifiche309UI
         in.fileSha256 = m_fileHash;
         in.operator = m_operator;
         in.verifySummary = m_verifySummary;
+        in.maxItemsPerDocument = m_maxPerDoc;
 
         final Poster.RunResult[] holder = new Poster.RunResult[1];
         m_asyncError = null;

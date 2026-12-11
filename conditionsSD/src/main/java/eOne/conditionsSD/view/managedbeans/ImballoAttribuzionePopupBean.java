@@ -144,7 +144,8 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
         BigDecimal t1 = m_codImballo  == null ? null : m_taraCollo.get(m_codImballo);
         BigDecimal t2 = m_codImballo2 == null ? null : m_taraBancale.get(m_codImballo2);
         return "Tara collo: " + PesoImballo.formatTara(t1) + " kg   ·   Tara bancale: "
-            + PesoImballo.formatTara(t2) + " kg   ·   Lordo bancale pieno: "
+            + PesoImballo.formatTara(t2) + " kg   ·   Tara imballo tot.: "
+            + PesoImballo.formatKg(taraTotaleCalcolata(t1, t2)) + " kg   ·   Lordo bancale pieno: "
             + PesoImballo.formatKg(lordoCalcolato(t1, t2)) + " kg";
     }
 
@@ -152,6 +153,14 @@ public class ImballoAttribuzionePopupBean extends PageBean implements Serializab
         BigDecimal t1 = m_codImballo  == null ? null : m_taraCollo.get(m_codImballo);
         BigDecimal t2 = m_codImballo2 == null ? null : m_taraBancale.get(m_codImballo2);
         return lordoCalcolato(t1, t2) == null ? "color:#CC0000" : "color:#333333";
+    }
+
+    private BigDecimal taraTotaleCalcolata(BigDecimal t1, BigDecimal t2) {
+        try {
+            return PesoImballo.taraImballoTotale(Integer.parseInt(m_numerositaText.trim()), t1, t2);
+        } catch (RuntimeException e) {
+            return null; // numerosita' non ancora inserita o non numerica
+        }
     }
 
     private BigDecimal lordoCalcolato(BigDecimal t1, BigDecimal t2) {

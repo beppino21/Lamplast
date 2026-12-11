@@ -26,28 +26,34 @@
 <t:row id="g_17" height="100%" >
 <t:coldistance id="g_18" width="10" />
 <t:fixgrid id="g_19" height="100%" objectbinding="#{d.ImballiUI.grid}" width="98%" >
-<t:gridcol id="g_20" text="Cliente" width="130" >
+<t:gridcol id="g_20" text="Cliente" width="85" >
 <t:label id="g_21" text=".{customer}" />
 </t:gridcol>
-<t:gridcol id="g_22" text="Materiale" width="130" >
+<t:gridcol id="g_22" text="Materiale" width="85" >
 <t:label id="g_23" text=".{material}" />
 </t:gridcol>
-<t:gridcol id="g_24" text="Tipo" width="80" >
+<t:gridcol id="g_24" text="Tipo" width="75" >
 <t:label id="g_25" text=".{specificity}" />
 </t:gridcol>
-<t:gridcol id="g_26c" text="Codice" width="80" >
-<t:label id="g_27c" text=".{codiceImballo}" />
+<t:gridcol id="g_26a" text="Imb. 1" width="55" >
+<t:label id="g_27a" text=".{codImballo1}" />
 </t:gridcol>
-<t:gridcol id="g_26" text="Imballo" width="320" >
+<t:gridcol id="g_26b" text="Imb. 2" width="55" >
+<t:label id="g_27b" text=".{codImballo2}" />
+</t:gridcol>
+<t:gridcol id="g_26c" text="Cod. imballo" width="85" >
+<t:label id="g_27c" font="weight:bold" text=".{codiceImballo}" />
+</t:gridcol>
+<t:gridcol id="g_26" text="Imballo" width="250" >
 <t:label id="g_27" text=".{imballoText}" />
 </t:gridcol>
-<t:gridcol id="g_28" text="Qtà" width="70" >
+<t:gridcol id="g_28" text="Qtà" width="60" >
 <t:label id="g_29" align="right" text=".{quantitaFormatted}" />
 </t:gridcol>
-<t:gridcol id="g_30" text="UM" width="60" >
+<t:gridcol id="g_30" text="UM" width="45" >
 <t:label id="g_31" text=".{meins}" />
 </t:gridcol>
-<t:gridcol id="g_32" text="Imb./pallet" width="90" >
+<t:gridcol id="g_32" text="Imb./pallet" width="80" >
 <t:label id="g_33" align="right" text=".{numerosita}" />
 </t:gridcol>
 <t:gridcol id="g_32t" text="Tara collo kg" width="95" >
@@ -56,7 +62,10 @@
 <t:gridcol id="g_34t" text="Tara banc. kg" width="95" >
 <t:label id="g_35t" align="right" font=".{pesoFont}" text=".{taraBancaleText}" />
 </t:gridcol>
-<t:gridcol id="g_36t" text="Lordo banc. pieno kg" width="130" >
+<t:gridcol id="g_38t" text="Tara imb. tot. kg" width="115" >
+<t:label id="g_39t" align="right" font=".{taraTotaleFont}" text=".{taraTotaleText}" />
+</t:gridcol>
+<t:gridcol id="g_36t" text="Lordo banc. kg" width="110" >
 <t:label id="g_37t" align="right" font=".{pesoFont}" text=".{lordoBancaleText}" />
 </t:gridcol>
 </t:fixgrid>
