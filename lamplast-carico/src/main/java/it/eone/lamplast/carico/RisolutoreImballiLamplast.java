@@ -102,7 +102,53 @@ public class RisolutoreImballiLamplast implements RisolutoreImballi {
         if (t2 == null || t2.signum() <= 0) {
             return new EsitoImballo.Mancante("Tara mancante per il bancale '" + bancale + "' (ZIMBAL_2)");
         }
-        return new EsitoImballo.Risolto(new Imballo(collo + bancale, qta, num.intValueExact(), bancale, t1, t2), origine);
+        return new EsitoImballo.Risolto(new Imballo(collo + bancale, qta, num.intValueExact(), bancale, t1, t2, collo), origine);
+    }
+
+    /** Colli di ZIMBAL_1 con la tara valorizzata: gli unici con cui si puo' comporre un imballo di eccezione. */
+    @Override
+    public List<String> colli() {
+        return conTara(tareCollo());
+    }
+
+    /** Bancali di ZIMBAL_2 con la tara valorizzata. */
+    @Override
+    public List<String> bancali() {
+        return conTara(tareBancale());
+    }
+
+    /**
+     * Imballo di eccezione da collo (ZIMBAL_1) e bancale (ZIMBAL_2) con le loro tare; quantita' per collo e colli
+     * per bancale li decide chi cambia l'imballo. Stesse regole di {@link #risolvi}: tara mancante = Mancante.
+     */
+    @Override
+    public EsitoImballo componi(String collo, String bancale, BigDecimal quantitaPerCollo, int colliPerBancale) {
+        String c = collo == null ? "" : collo.trim();
+        String b = bancale == null ? "" : bancale.trim();
+        if (quantitaPerCollo == null || quantitaPerCollo.signum() <= 0 || colliPerBancale <= 0) {
+            return new EsitoImballo.Mancante("Imballo " + c + b + ": quantita' per collo e colli per bancale maggiori di zero");
+        }
+        BigDecimal t1;
+        BigDecimal t2;
+        try {
+            t1 = tareCollo().get(c);
+            t2 = tareBancale().get(b);
+        } catch (S4Exception e) {
+            return new EsitoImballo.Mancante("Tare imballo non leggibili (ZIMBAL_1/2): " + e.getMessage());
+        }
+        if (t1 == null || t1.signum() <= 0) {
+            return new EsitoImballo.Mancante("Tara mancante per il collo '" + c + "' (ZIMBAL_1)");
+        }
+        if (t2 == null || t2.signum() <= 0) {
+            return new EsitoImballo.Mancante("Tara mancante per il bancale '" + b + "' (ZIMBAL_2)");
+        }
+        return new EsitoImballo.Risolto(new Imballo(c + b, quantitaPerCollo, colliPerBancale, b, t1, t2, c),
+                EsitoImballo.Origine.SPECIFICO);
+    }
+
+    private static List<String> conTara(Map<String, BigDecimal> tare) {
+        return tare.entrySet().stream().filter(e -> !e.getKey().isEmpty() && e.getValue() != null && e.getValue().signum() > 0)
+                .map(Map.Entry::getKey).sorted().toList();
     }
 
     private synchronized Map<String, BigDecimal> tareCollo() {

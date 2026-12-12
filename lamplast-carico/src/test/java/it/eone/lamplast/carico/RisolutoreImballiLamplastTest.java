@@ -50,6 +50,23 @@ class RisolutoreImballiLamplastTest {
     }
 
     @Test
+    void colliEBancaliSoloConLaTaraEComposizioneDellEccezione() {
+        RisolutoreImballiLamplast r = risolutore(base("{\"value\":[]}"));
+
+        assertEquals(java.util.List.of("X", "Z"), r.colli(), "P ha la tara vuota");
+        assertEquals(java.util.List.of("5E2CC"), r.bancali(), "9E ha la tara a zero");
+
+        EsitoImballo.Risolto ok = assertInstanceOf(EsitoImballo.Risolto.class, r.componi("Z", "5E2CC", new BigDecimal("25"), 40));
+        assertEquals("Z5E2CC", ok.imballo().codice());
+        assertEquals("Z", ok.imballo().collo());
+        assertEquals(40, ok.imballo().imballiPerPallet());
+        assertEquals(new BigDecimal("4.5"), ok.imballo().taraImballoKg());
+        assertInstanceOf(EsitoImballo.Mancante.class, r.componi("P", "5E2CC", new BigDecimal("25"), 40));
+        assertInstanceOf(EsitoImballo.Mancante.class, r.componi("Z", "9E", new BigDecimal("25"), 40));
+        assertInstanceOf(EsitoImballo.Mancante.class, r.componi("Z", "5E2CC", BigDecimal.ZERO, 40));
+    }
+
+    @Test
     void generaleSeNonCeLoSpecifico() {
         RecordedTransport t = base("""
                 {"value":[{"cliente":"","materiale":"62593","cod_imballo":"X","cod_imballo2":"5E2CC","meins":"KG","quantita":1500,"numerosita":1}]}""");
