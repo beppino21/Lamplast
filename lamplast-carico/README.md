@@ -59,6 +59,12 @@ Gli imballi si leggono da ZIMBAL sul tenant: cliente e materiale senza zeri iniz
 numerosità maggiori di zero, tare in ZIMBAL_1 (collo) e ZIMBAL_2 (bancale). Le tare restano in memoria: dopo una
 modifica di ZIMBAL_1/2 ricaricare la webapp.
 
+## Stampe
+
+`src/main/resources/carico/stampe/stampe.properties` e `logo_lamplast.jpg` sostituiscono la versione neutra della
+suite: intestazione e piede come il listino, righe dell'etichetta come l'etichetta di R/3, firme e controlli del
+modulo di prelievo (Syntegum, umidita'). Si modificano qui, senza toccare la suite.
+
 ## Documenti
 
 In `docs/riferimenti` ci sono:
