@@ -53,3 +53,21 @@ cruscotto.giorniDopo=14
 # sap.link.consegna=https://<tenant>.s4hana.cloud.sap/ui#OutboundDelivery-changeInWebGUI?sap-ui-tech-hint=GUI&OutboundDelivery={consegna}
 
 # TM non si configura qui: FU e Freight Order li genera SAP dalla consegna creata a fine carico.
+
+# Trasporto (TM) - 15/12
+# Condizioni di spedizione rilevanti per il trasporto: solo queste generano la freight unit e possono entrare
+# nell'ordine di trasporto. Il Viaggio avvisa se una tappa ha un ordine con un'altra condizione.
+carico.tm.condizioniSpedizione=05,06
+# Organizzazione e gruppo acquisti di trasporto (ID esterni TM), per l'ordine di trasporto (verificati il 15/12).
+carico.tm.organizzazioneAcquisti=OA01
+carico.tm.gruppoAcquisti=001
+
+# Ufficio spedizioni: chi puo' cambiare l'imballo di una riga (login separati da virgola, * = tutti; senza la chiave: tutti)
+carico.spedizioni.utenti=
+# Tipo dell'ordine di trasporto (freight order) creato dal Viaggio
+carico.tm.tipoOrdineTrasporto=SFO2
+# Responsabile dell'ordine di trasporto (codice SAP del responsabile): senza, SAP non determina le spese di trasporto
+carico.tm.responsabile=
+
+# Richiesta di trasporto: finestra di carico quando il Viaggio non ne indica una
+carico.trasporto.finestraCarico=8:00-12:00
