@@ -69,8 +69,10 @@ carico.tm.tipoOrdineTrasporto=SFO2
 # Responsabile dell'ordine di trasporto (codice SAP del responsabile): senza, SAP non determina le spese di trasporto
 carico.tm.responsabile=
 
-# Richiesta di trasporto: finestra di carico quando il Viaggio non ne indica una
-carico.trasporto.finestraCarico=8:00-12:00
+# Richiesta di trasporto: ora presunta di carico e ampiezza della finestra in ore, quando il Viaggio non le indica
+# (17/12: sostituiscono carico.trasporto.finestraCarico). 08:00 e 2 -> "8:00-10:00". Senza ora: "da concordare".
+carico.trasporto.oraCarico=08:00
+carico.trasporto.ampiezzaFinestraOre=2
 
 # Veicolo sul FO: gruppo di equipment dei tipi veicolo (Mezzo TM in anagrafica mezzi). SAP vuole tipo e gruppo
 # insieme: senza gruppo il tipo non si scrive (solo targa e paese)
