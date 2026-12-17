@@ -71,3 +71,9 @@ carico.tm.responsabile=
 
 # Richiesta di trasporto: finestra di carico quando il Viaggio non ne indica una
 carico.trasporto.finestraCarico=8:00-12:00
+
+# Veicolo sul FO: gruppo di equipment dei tipi veicolo (Mezzo TM in anagrafica mezzi). SAP vuole tipo e gruppo
+# insieme: senza gruppo il tipo non si scrive (solo targa e paese)
+# e paese predefinito delle targhe (quando il Viaggio non lo indica; vuoto = IT)
+carico.tm.gruppoVeicoli=STR
+carico.tm.paeseTarga=IT
