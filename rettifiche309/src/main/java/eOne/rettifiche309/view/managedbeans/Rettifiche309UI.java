@@ -27,6 +27,7 @@ import org.eclnt.util.log.IObserver;
 import eOne.rettifiche309.config.AppConfig;
 import eOne.rettifiche309.config.SapSystem;
 import eOne.rettifiche309.excel.ExcelReader;
+import eOne.rettifiche309.excel.TemplateWriter;
 import eOne.rettifiche309.model.Rettifica;
 import eOne.rettifiche309.model.Stato;
 import eOne.rettifiche309.service.Poster;
@@ -67,6 +68,10 @@ public class Rettifiche309UI
             return i_bean.getMaterialDocument() == null ? "" : i_bean.getMaterialDocument() + "/" + i_bean.getMaterialDocumentYear();
         }
         public String getMessaggio() { return i_bean.getMessageText(); }
+        public String getOdv()
+        {
+            return i_bean.isSalesOrderStock() ? i_bean.getSalesOrder() + " / " + (i_bean.getSalesOrderItem() == null ? "" : i_bean.getSalesOrderItem()) : "";
+        }
 
         private String join(String a, String b) { return (a == null ? "" : a) + " / " + (b == null ? "" : b); }
     }
@@ -96,6 +101,19 @@ public class Rettifiche309UI
         @Override public String getContentType() { return "text/plain; charset=UTF-8"; }
     }
 
+    /** Modello Excel vuoto, generato al momento del click. */
+    static class TemplateDownload extends DefaultBufferedContent
+    {
+        private static final long serialVersionUID = 1L;
+        TemplateDownload() { setFileName(TemplateWriter.FILE_NAME); }
+        @Override public byte[] getContent()
+        {
+            try { return new TemplateWriter().write(); }
+            catch (IOException e) { throw new IllegalStateException("Generazione modello non riuscita: " + e.getMessage(), e); }
+        }
+        @Override public String getContentType() { return XLSX; }
+    }
+
     // ------------------------------------------------------------------------
     // members
     // ------------------------------------------------------------------------
@@ -112,6 +130,7 @@ public class Rettifiche309UI
     private String m_fileHash;
     private List<Rettifica> m_rows = new ArrayList<>();
     private String m_loadInfo;
+    private int m_esitoStartCol;
 
     private boolean m_verified;
     private String m_verifySummary;
@@ -119,6 +138,7 @@ public class Rettifiche309UI
     private Poster.RunResult m_lastRun;
     private BytesDownload m_esitoDownload;
     private FileDownload m_logDownload;
+    private TemplateDownload m_templateDownload;
 
     /** Errore avvenuto nel thread dell'operazione lunga, mostrato al termine. */
     private transient Throwable m_asyncError;
@@ -203,6 +223,16 @@ public class Rettifiche309UI
     public boolean getEnabledVerify() { return m_configError == null && !m_rows.isEmpty(); }
     public boolean getEnabledRegister() { return m_verified && Poster.countRegistrabili(m_rows) > 0; }
 
+    public String getTemplateUrl()
+    {
+        if (m_templateDownload == null)
+        {
+            m_templateDownload = new TemplateDownload();
+            BufferedContentMgr.add(m_templateDownload);
+        }
+        return m_templateDownload.getURL();
+    }
+
     public String getEsitoUrl() { return m_esitoDownload == null ? null : m_esitoDownload.getURL(); }
     public String getLogUrl() { return m_logDownload == null ? null : m_logDownload.getURL(); }
     public boolean getRenderedDownloads() { return m_lastRun != null; }
@@ -234,14 +264,17 @@ public class Rettifiche309UI
         m_fileName = name;
         m_fileHash = Poster.sha256(content);
         m_rows = r.rows;
+        m_esitoStartCol = r.esitoStartCol;
         m_lastRun = null;
         removeDownloads();
         m_verified = false;
         m_verifySummary = null;
 
         long parseErr = m_rows.stream().filter(Rettifica::hasParseErrors).count();
+        long stockE = m_rows.stream().filter(Rettifica::isSalesOrderStock).count();
         m_loadInfo = m_rows.size() + " righe"
             + (r.isEsitoFile ? " (Excel di esito: " + r.lockedRows + " gia' trattate, saltate)" : "")
+            + (stockE > 0 ? ", di cui " + stockE + " su stock per ordine cliente (E)" : "")
             + (parseErr > 0 ? ", " + parseErr + " con errori di lettura" : "");
         refreshGrid();
 
@@ -336,6 +369,7 @@ public class Rettifiche309UI
         in.operator = m_operator;
         in.verifySummary = m_verifySummary;
         in.maxItemsPerDocument = m_maxPerDoc;
+        in.esitoStartCol = m_esitoStartCol;
 
         final Poster.RunResult[] holder = new Poster.RunResult[1];
         m_asyncError = null;

@@ -26,6 +26,8 @@ public class Rettifica implements Serializable
     private BigDecimal m_quantity;
     private String m_uom;                   // come scritta in Excel
     private String m_sapUom;                // dopo la conversione da config
+    private String m_salesOrder;            // solo stock speciale E (vale per origine e destinazione)
+    private String m_salesOrderItem;
 
     private Stato m_stato = Stato.DA_VERIFICARE;
     private final List<String> m_messages = new ArrayList<>();
@@ -122,10 +124,25 @@ public class Rettifica implements Serializable
     // chiavi
     // ------------------------------------------------------------------------
 
+    /** true = stock per ordine cliente (stock speciale E). */
+    public boolean isSalesOrderStock()
+    {
+        return m_salesOrder != null && !m_salesOrder.isEmpty();
+    }
+
+    /** Posizione OdV senza zeri iniziali, per i confronti ("000010" = "10"). */
+    public String salesOrderItemNormalized()
+    {
+        if (m_salesOrderItem == null) return "";
+        String s = m_salesOrderItem.replaceFirst("^0+(?=.)", "");
+        return s;
+    }
+
     /** Chiave dello stock di partenza (per aggregare le quantita' richieste). */
     public String sourceStockKey()
     {
-        return nz(m_materialFrom) + "|" + nz(m_plantFrom) + "|" + nz(m_slocFrom) + "|" + nz(m_batchFrom);
+        return nz(m_materialFrom) + "|" + nz(m_plantFrom) + "|" + nz(m_slocFrom) + "|" + nz(m_batchFrom)
+            + "|" + nz(m_salesOrder) + "|" + salesOrderItemNormalized();
     }
 
     /** Chiave "contenuto" della riga, per individuare righe identiche. */
@@ -141,11 +158,12 @@ public class Rettifica implements Serializable
     /** Riga compatta per log e messaggi. */
     public String describe()
     {
-        return String.format("%s %s/%s/%s/%s -> %s/%s/%s/%s %s %s",
+        return String.format("%s %s/%s/%s/%s -> %s/%s/%s/%s %s %s%s",
             m_postingDate,
             nz(m_materialFrom), nz(m_plantFrom), nz(m_slocFrom), nz(m_batchFrom),
             nz(m_materialTo), nz(m_plantTo), nz(m_slocTo), nz(m_batchTo),
-            m_quantity == null ? "?" : m_quantity.toPlainString(), nz(m_uom));
+            m_quantity == null ? "?" : m_quantity.toPlainString(), nz(m_uom),
+            isSalesOrderStock() ? " [stock E OdV " + m_salesOrder + "/" + nz(m_salesOrderItem) + "]" : "");
     }
 
     // ------------------------------------------------------------------------
@@ -178,6 +196,10 @@ public class Rettifica implements Serializable
     public void setUom(String v) { m_uom = v; }
     public String getSapUom() { return m_sapUom; }
     public void setSapUom(String v) { m_sapUom = v; }
+    public String getSalesOrder() { return m_salesOrder; }
+    public void setSalesOrder(String v) { m_salesOrder = v; }
+    public String getSalesOrderItem() { return m_salesOrderItem; }
+    public void setSalesOrderItem(String v) { m_salesOrderItem = v; }
     public Stato getStato() { return m_stato; }
     public void setStato(Stato v) { m_stato = v; }
     public String getMaterialDocument() { return m_materialDocument; }

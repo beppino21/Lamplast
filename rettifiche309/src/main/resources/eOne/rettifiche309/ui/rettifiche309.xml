@@ -32,6 +32,8 @@
 
         <!-- comandi -->
         <t:row id="g_20" >
+            <t:filedownloadbutton id="g_80" text="Scarica template" url="#{d.Rettifiche309UI.templateUrl}" width="150" />
+            <t:coldistance id="g_81" width="10" />
             <t:fileuploadbutton id="g_21" text="Carica Excel..." fileextensions="xlsx"
                                 actionListener="#{d.Rettifiche309UI.onUpload}" width="150" />
             <t:coldistance id="g_22" width="10" />
@@ -94,6 +96,9 @@
                 </t:gridcol>
                 <t:gridcol id="g_60" text="Quantità" width="80" align="right" >
                     <t:label id="g_61" text=".{quantitaText}" align="right" />
+                </t:gridcol>
+                <t:gridcol id="g_84" text="OdV / Pos." width="110" >
+                    <t:label id="g_85" text=".{odv}" />
                 </t:gridcol>
                 <t:gridcol id="g_62" text="UM" width="45" >
                     <t:label id="g_63" text=".{bean.uom}" />

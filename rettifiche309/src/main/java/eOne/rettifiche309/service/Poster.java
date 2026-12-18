@@ -55,6 +55,8 @@ public class Poster
         public String verifySummary;
         /** 1..999, default 1 = un documento per riga. */
         public int maxItemsPerDocument = 1;
+        /** Da ExcelReader.Result: dove scrivere le colonne di esito. */
+        public int esitoStartCol;
     }
 
     public static class RunResult implements java.io.Serializable
@@ -162,7 +164,7 @@ public class Poster
             // Excel di esito: sempre, anche se l'esecuzione si e' interrotta
             try
             {
-                m_res.esitoContent = new EsitoWriter().write(in.originalFile, in.rows);
+                m_res.esitoContent = new EsitoWriter().write(in.originalFile, in.rows, in.esitoStartCol);
                 Path esito = cfg.getLogDir().resolve("309_" + m_res.runId + "_esito.xlsx");
                 Files.write(esito, m_res.esitoContent);
                 m_res.esitoFile = esito.toString();

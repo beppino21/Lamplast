@@ -74,6 +74,10 @@ carico.tm.responsabile=
 carico.trasporto.oraCarico=08:00
 carico.trasporto.ampiezzaFinestraOre=2
 
+# Programma spedizione (18/12): giorni proposti a partire da domani (il periodo si cambia comunque in stampa).
+# 1 = solo domani. Senza chiave: 7.
+carico.programma.giorni=1
+
 # Veicolo sul FO: gruppo di equipment dei tipi veicolo (Mezzo TM in anagrafica mezzi). SAP vuole tipo e gruppo
 # insieme: senza gruppo il tipo non si scrive (solo targa e paese)
 # e paese predefinito delle targhe (quando il Viaggio non lo indica; vuoto = IT)

@@ -90,6 +90,11 @@ public class Verifier
         else if (r.getQuantity().scale() > 3)
             r.addError("Quantita' con piu' di 3 decimali");
 
+        if (isBlank(r.getSalesOrder()) != isBlank(r.getSalesOrderItem()))
+            r.addError("Ordine cliente e Posizione OdV vanno compilati entrambi (stock E) o nessuno dei due (stock libero)");
+        else if (!isBlank(r.getSalesOrderItem()) && !r.getSalesOrderItem().matches("\\d{1,6}"))
+            r.addError("Posizione OdV non numerica: '" + r.getSalesOrderItem() + "'");
+
         if (isBlank(r.getBatchFrom()) != isBlank(r.getBatchTo()))
             r.addWarning("Partita indicata solo su uno dei due lati: SAP rifiutera' la riga se il materiale e' gestito a partite");
 
@@ -149,7 +154,8 @@ public class Verifier
             StockService.Stock s;
             try
             {
-                s = stock.unrestricted(first.getMaterialFrom(), first.getPlantFrom(), first.getSlocFrom(), first.getBatchFrom());
+                s = stock.unrestricted(first.getMaterialFrom(), first.getPlantFrom(), first.getSlocFrom(), first.getBatchFrom(),
+                    first.getSalesOrder(), first.getSalesOrderItem());
             }
             catch (SapException e)
             {
@@ -183,6 +189,7 @@ public class Verifier
                 if (s.baseUnit == null)
                     msg = "Nessuna giacenza libera trovata per " + first.getMaterialFrom() + " / " + first.getPlantFrom()
                         + " / mag " + first.getSlocFrom() + " / partita " + nz(first.getBatchFrom())
+                        + (first.isSalesOrderStock() ? " / OdV " + first.getSalesOrder() + "/" + first.getSalesOrderItem() : "")
                         + " (richiesto " + required.toPlainString() + ") - " + s.diagnostic;
                 else
                     msg = "Giacenza libera insufficiente: disponibile " + s.quantity.toPlainString() + " " + s.baseUnit

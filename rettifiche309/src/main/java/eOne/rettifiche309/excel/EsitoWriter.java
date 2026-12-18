@@ -20,15 +20,15 @@ import eOne.rettifiche309.model.Rettifica;
 import eOne.rettifiche309.model.Stato;
 
 /**
- * Produce l'Excel di esito: copia del file caricato (colonne A..K intatte)
- * con in piu' le colonne L..Q di esito. Ricaricato nel programma, le righe
+ * Produce l'Excel di esito: copia del file caricato (colonne di dati intatte)
+ * con in piu' le colonne di esito, dopo l'ultima colonna di dati. Ricaricato nel programma, le righe
  * con documento vengono saltate.
  */
 public class EsitoWriter
 {
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
-    public byte[] write(byte[] originalContent, List<Rettifica> rows) throws IOException
+    public byte[] write(byte[] originalContent, List<Rettifica> rows, int esitoStartCol) throws IOException
     {
         try (Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(originalContent));
              ByteArrayOutputStream out = new ByteArrayOutputStream())
@@ -51,8 +51,8 @@ public class EsitoWriter
             Row h = sh.getRow(0);
             for (int i = 0; i < ExcelReader.ESITO_HEADERS.length; i++)
             {
-                Cell c = h.getCell(ExcelReader.COL_ESITO + i);
-                if (c == null) c = h.createCell(ExcelReader.COL_ESITO + i);
+                Cell c = h.getCell(esitoStartCol + i);
+                if (c == null) c = h.createCell(esitoStartCol + i);
                 c.setCellValue(ExcelReader.ESITO_HEADERS[i]);
                 c.setCellStyle(head);
             }
@@ -63,7 +63,7 @@ public class EsitoWriter
                 if (r == null) r = sh.createRow(x.getExcelRow() - 1);
 
                 Stato s = x.getStato();
-                Cell esito = set(r, ExcelReader.COL_ESITO, s.getText());
+                Cell esito = set(r, esitoStartCol + ExcelReader.ESITO, s.getText());
                 switch (s)
                 {
                     case REGISTRATA: case GIA_REGISTRATA: esito.setCellStyle(ok); break;
@@ -71,15 +71,15 @@ public class EsitoWriter
                     case AVVISO: esito.setCellStyle(warn); break;
                     default: break;
                 }
-                set(r, ExcelReader.COL_DOC, x.getMaterialDocument());
-                set(r, ExcelReader.COL_YEAR, x.getMaterialDocumentYear());
-                set(r, ExcelReader.COL_MSG, x.getMessageText());
-                set(r, ExcelReader.COL_TS, x.getTimestamp() == null ? null : TS.format(x.getTimestamp()));
-                set(r, ExcelReader.COL_HDRTXT, x.getHeaderText());
+                set(r, esitoStartCol + ExcelReader.DOC, x.getMaterialDocument());
+                set(r, esitoStartCol + ExcelReader.YEAR, x.getMaterialDocumentYear());
+                set(r, esitoStartCol + ExcelReader.MSG, x.getMessageText());
+                set(r, esitoStartCol + ExcelReader.TS, x.getTimestamp() == null ? null : TS.format(x.getTimestamp()));
+                set(r, esitoStartCol + ExcelReader.HDRTXT, x.getHeaderText());
             }
 
             for (int i = 0; i < ExcelReader.ESITO_HEADERS.length; i++)
-                sh.setColumnWidth(ExcelReader.COL_ESITO + i, i == 3 ? 80 * 256 : 20 * 256);
+                sh.setColumnWidth(esitoStartCol + i, i == 3 ? 80 * 256 : 20 * 256);
 
             wb.write(out);
             return out.toByteArray();
