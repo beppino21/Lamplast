@@ -6,8 +6,11 @@ import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.IndexedColors;
@@ -20,9 +23,13 @@ import eOne.rettifiche309.model.Rettifica;
 import eOne.rettifiche309.model.Stato;
 
 /**
- * Produce l'Excel di esito: copia del file caricato (colonne di dati intatte)
- * con in piu' le colonne di esito, dopo l'ultima colonna di dati. Ricaricato nel programma, le righe
- * con documento vengono saltate.
+ * Produce l'Excel di esito, SEMPRE in formato .xls (Excel 97-2003): copia del file caricato
+ * (colonne di dati intatte) con in piu' le colonne di esito, dopo l'ultima colonna di dati.
+ * Ricaricato nel programma, le righe con documento vengono saltate.
+ *
+ * Se il file caricato e' gia' .xls viene copiato cosi' com'e' (formattazione compresa).
+ * Se e' .xlsx viene ricreato in .xls riportando i valori delle celle del foglio dati:
+ * la formattazione originale e i commenti si perdono, i dati no.
  */
 public class EsitoWriter
 {
@@ -30,7 +37,7 @@ public class EsitoWriter
 
     public byte[] write(byte[] originalContent, List<Rettifica> rows, int esitoStartCol) throws IOException
     {
-        try (Workbook wb = WorkbookFactory.create(new ByteArrayInputStream(originalContent));
+        try (Workbook wb = toXls(originalContent);
              ByteArrayOutputStream out = new ByteArrayOutputStream())
         {
             Sheet sh = wb.getSheet(ExcelReader.SHEET_NAME);
@@ -83,6 +90,69 @@ public class EsitoWriter
 
             wb.write(out);
             return out.toByteArray();
+        }
+    }
+
+    /** Il file caricato come .xls: se lo e' gia' lo riusa, altrimenti copia i valori del foglio dati. */
+    static Workbook toXls(byte[] originalContent) throws IOException
+    {
+        Workbook src = WorkbookFactory.create(new ByteArrayInputStream(originalContent));
+        if (src instanceof HSSFWorkbook)
+            return src;
+
+        try (Workbook in = src)
+        {
+            Sheet from = in.getSheet(ExcelReader.SHEET_NAME);
+            if (from == null)
+                from = in.getSheetAt(0);
+
+            HSSFWorkbook wb = new HSSFWorkbook();
+            Sheet to = wb.createSheet(ExcelReader.SHEET_NAME);
+            CellStyle date = wb.createCellStyle();
+            date.setDataFormat(wb.createDataFormat().getFormat("dd.mm.yyyy"));
+            CellStyle text = wb.createCellStyle();
+            text.setDataFormat(wb.createDataFormat().getFormat("@"));
+
+            int maxCol = 0;
+            for (int r = 0; r <= from.getLastRowNum(); r++)
+            {
+                Row fr = from.getRow(r);
+                if (fr == null) continue;
+                Row tr = to.createRow(r);
+                for (int c = 0; c < fr.getLastCellNum(); c++)
+                {
+                    Cell fc = fr.getCell(c);
+                    if (fc == null) continue;
+                    maxCol = Math.max(maxCol, c);
+                    Cell tc = tr.createCell(c);
+                    CellType t = fc.getCellType() == CellType.FORMULA ? fc.getCachedFormulaResultType() : fc.getCellType();
+                    switch (t)
+                    {
+                        case NUMERIC:
+                            if (DateUtil.isCellDateFormatted(fc))
+                            {
+                                tc.setCellValue(fc.getLocalDateTimeCellValue());
+                                tc.setCellStyle(date);
+                            }
+                            else
+                                tc.setCellValue(fc.getNumericCellValue());
+                            break;
+                        case STRING:
+                            // testo resta testo: niente perdita di zeri iniziali (partite, materiali)
+                            tc.setCellValue(fc.getStringCellValue());
+                            tc.setCellStyle(text);
+                            break;
+                        case BOOLEAN:
+                            tc.setCellValue(fc.getBooleanCellValue());
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+            for (int c = 0; c <= maxCol; c++)
+                to.setColumnWidth(c, Math.min(from.getColumnWidth(c), 255 * 256));
+            return wb;
         }
     }
 

@@ -81,11 +81,11 @@ public class MaterialDocumentService
             putIfNotEmpty(i, "IssgOrRcvgBatch", x.getBatchTo());
             if (x.isSalesOrderStock())
             {
-                // 309 su stock per ordine cliente: stesso ordine/posizione in origine e destinazione
+                // 309 su stock per ordine cliente: stesso ordine/posizione in origine e destinazione.
+                // L'indicatore speciale della destinazione NON va passato: SAP lo rifiuta e lo deduce dall'origine.
                 i.put("InventorySpecialStockType", "E");
                 i.put("SpecialStockIdfgSalesOrder", x.getSalesOrder());
                 i.put("SpecialStockIdfgSalesOrderItem", x.getSalesOrderItem());
-                i.put("IssgOrRcvgSpclStockInd", "E");
             }
             i.put("QuantityInEntryUnit", x.getQuantity().toPlainString());
             i.put("EntryUnit", x.getSapUom());

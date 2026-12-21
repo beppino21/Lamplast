@@ -42,8 +42,6 @@ public class Poster
     /** Dopo questo numero di errori di comunicazione consecutivi l'esecuzione si ferma. */
     private static final int MAX_CONSECUTIVE_COMM_ERRORS = 3;
 
-    public static final int MAX_ITEMS_LIMIT = 999;
-
     public static class RunInput
     {
         public SapSystem system;
@@ -53,7 +51,7 @@ public class Poster
         public String fileSha256;
         public String operator;
         public String verifySummary;
-        /** 1..999, default 1 = un documento per riga. */
+        /** 1..max.items.limit (config); 1 = un documento per riga. */
         public int maxItemsPerDocument = 1;
         /** Da ExcelReader.Result: dove scrivere le colonne di esito. */
         public int esitoStartCol;
@@ -91,7 +89,7 @@ public class Poster
     public RunResult run(RunInput in, ProgressListener progress) throws IOException
     {
         AppConfig cfg = AppConfig.get();
-        int max = Math.max(1, Math.min(MAX_ITEMS_LIMIT, in.maxItemsPerDocument));
+        int max = Math.max(1, Math.min(cfg.getMaxItemsLimit(), in.maxItemsPerDocument));
         m_res = new RunResult();
         m_progress = progress;
         m_consecutiveCommErrors = 0;
@@ -165,7 +163,7 @@ public class Poster
             try
             {
                 m_res.esitoContent = new EsitoWriter().write(in.originalFile, in.rows, in.esitoStartCol);
-                Path esito = cfg.getLogDir().resolve("309_" + m_res.runId + "_esito.xlsx");
+                Path esito = cfg.getLogDir().resolve("309_" + m_res.runId + "_esito.xls");
                 Files.write(esito, m_res.esitoContent);
                 m_res.esitoFile = esito.toString();
                 log.line("Excel di esito  : " + m_res.esitoFile);

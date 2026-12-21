@@ -26,7 +26,7 @@ import eOne.rettifiche309.model.Rettifica;
 import eOne.rettifiche309.model.Stato;
 
 /**
- * Legge il modello "Modello_caricamento_309.xlsx".
+ * Legge il modello "Modello_caricamento_309" sia in formato .xls sia in formato .xlsx.
  *
  * Le colonne sono riconosciute dal nome dell'intestazione (vedi {@link Colonna}), non dalla
  * posizione. Le colonne Ordine cliente / Posizione OdV sono facoltative.

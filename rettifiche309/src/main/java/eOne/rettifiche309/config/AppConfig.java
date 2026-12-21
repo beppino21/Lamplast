@@ -36,6 +36,11 @@ public final class AppConfig
     private final boolean m_stockCheckEnabled;
     private final int m_httpTimeoutSeconds;
     private final String m_headerTextPrefix;
+    private final int m_maxItemsDefault;
+    private final int m_maxItemsLimit;
+
+    /** Limite tecnico assoluto di posizioni per documento, anche se la config chiede di piu'. */
+    public static final int MAX_ITEMS_HARD_LIMIT = 999;
 
     // ------------------------------------------------------------------------
 
@@ -111,6 +116,24 @@ public final class AppConfig
         m_stockCheckEnabled = Boolean.parseBoolean(p.getProperty("stock.check.enabled", "true"));
         m_httpTimeoutSeconds = Integer.parseInt(p.getProperty("http.timeout.seconds", "90").trim());
         m_headerTextPrefix = p.getProperty("header.text.prefix", "R309").trim();
+
+        m_maxItemsLimit = intProp(p, "max.items.limit", 50);
+        if (m_maxItemsLimit < 1 || m_maxItemsLimit > MAX_ITEMS_HARD_LIMIT)
+            throw new IllegalStateException("config.properties: 'max.items.limit' deve essere tra 1 e " + MAX_ITEMS_HARD_LIMIT);
+        m_maxItemsDefault = intProp(p, "max.items.default", 10);
+        if (m_maxItemsDefault < 1 || m_maxItemsDefault > m_maxItemsLimit)
+            throw new IllegalStateException("config.properties: 'max.items.default' deve essere tra 1 e max.items.limit (" + m_maxItemsLimit + ")");
+    }
+
+    private static int intProp(Properties p, String key, int def)
+    {
+        String v = p.getProperty(key, "").trim();
+        if (v.isEmpty()) return def;
+        try { return Integer.parseInt(v); }
+        catch (NumberFormatException e)
+        {
+            throw new IllegalStateException("config.properties: '" + key + "' non numerico: " + v);
+        }
     }
 
     private static String required(Properties p, String key)
@@ -128,6 +151,10 @@ public final class AppConfig
     public boolean isStockCheckEnabled() { return m_stockCheckEnabled; }
     public int getHttpTimeoutSeconds() { return m_httpTimeoutSeconds; }
     public String getHeaderTextPrefix() { return m_headerTextPrefix; }
+    /** Valore proposto nella pagina per "Max mov. per doc." (default 10). */
+    public int getMaxItemsDefault() { return m_maxItemsDefault; }
+    /** Valore massimo ammesso per "Max mov. per doc." (default 50). */
+    public int getMaxItemsLimit() { return m_maxItemsLimit; }
 
     public List<SapSystem> getSystems() { return Collections.unmodifiableList(new ArrayList<>(m_systems.values())); }
     public SapSystem getSystem(String id) { return m_systems.get(id); }

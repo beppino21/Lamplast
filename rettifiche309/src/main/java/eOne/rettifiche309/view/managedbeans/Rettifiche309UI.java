@@ -43,7 +43,7 @@ public class Rettifiche309UI
 {
     private static final long serialVersionUID = 1L;
     private static final DateTimeFormatter DF = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private static final String XLS = "application/vnd.ms-excel";
 
     // ------------------------------------------------------------------------
     // inner classes
@@ -111,7 +111,7 @@ public class Rettifiche309UI
             try { return new TemplateWriter().write(); }
             catch (IOException e) { throw new IllegalStateException("Generazione modello non riuscita: " + e.getMessage(), e); }
         }
-        @Override public String getContentType() { return XLSX; }
+        @Override public String getContentType() { return XLS; }
     }
 
     // ------------------------------------------------------------------------
@@ -153,6 +153,7 @@ public class Rettifiche309UI
         try
         {
             AppConfig cfg = AppConfig.reload();
+            m_maxPerDoc = cfg.getMaxItemsDefault();
             for (SapSystem s : cfg.getSystems())
                 m_systemsVvb.addValidValue(s.getId(), s.getId() + " - " + s.getName() + (s.isProductive() ? "  [PRODUTTIVO]" : ""));
             // default: primo sistema NON produttivo, per prudenza
@@ -191,6 +192,17 @@ public class Rettifiche309UI
     /** Numero massimo di posizioni (righe) per documento materiale: 1..999, default 1. */
     public Integer getMaxPerDoc() { return m_maxPerDoc; }
     public void setMaxPerDoc(Integer value) { m_maxPerDoc = value; }
+
+    /** Testo di aiuto accanto al campo, con il massimo da configurazione. */
+    public String getMaxPerDocHint()
+    {
+        return "1 = un documento per riga (max " + maxPerDocLimit() + ")";
+    }
+
+    private int maxPerDocLimit()
+    {
+        return m_configError == null ? AppConfig.get().getMaxItemsLimit() : 1;
+    }
 
     public String getConfigError() { return m_configError; }
     public boolean getRenderedConfigError() { return m_configError != null; }
@@ -337,9 +349,9 @@ public class Rettifiche309UI
             Statusbar.outputError("Indicare l'operatore (viene scritto nel log)");
             return;
         }
-        if (m_maxPerDoc == null || m_maxPerDoc < 1 || m_maxPerDoc > Poster.MAX_ITEMS_LIMIT)
+        if (m_maxPerDoc == null || m_maxPerDoc < 1 || m_maxPerDoc > maxPerDocLimit())
         {
-            Statusbar.outputError("Max movimenti per documento: indicare un valore da 1 a " + Poster.MAX_ITEMS_LIMIT);
+            Statusbar.outputError("Max movimenti per documento: indicare un valore da 1 a " + maxPerDocLimit());
             return;
         }
         long n = Poster.countRegistrabili(m_rows);
@@ -442,7 +454,7 @@ public class Rettifiche309UI
         removeDownloads();
         if (m_lastRun.esitoContent != null)
         {
-            m_esitoDownload = new BytesDownload(m_lastRun.esitoContent, "309_" + m_lastRun.runId + "_esito.xlsx", XLSX);
+            m_esitoDownload = new BytesDownload(m_lastRun.esitoContent, "309_" + m_lastRun.runId + "_esito.xls", XLS);
             BufferedContentMgr.add(m_esitoDownload);
         }
         if (m_lastRun.logFile != null)

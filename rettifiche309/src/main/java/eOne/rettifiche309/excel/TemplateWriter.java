@@ -16,10 +16,10 @@ import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 
 /**
- * Genera il modello vuoto "Modello_caricamento_309.xlsx" dalle colonne definite in
+ * Genera il modello vuoto "Modello_caricamento_309.xls" (Excel 97-2003) dalle colonne definite in
  * {@link Colonna}, le stesse che {@link ExcelReader} riconosce: modello e programma restano allineati.
  *
  * Le colonne dei codici (materiali, divisioni, magazzini, partite, UM) sono in formato
@@ -27,13 +27,13 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
  */
 public class TemplateWriter
 {
-    public static final String FILE_NAME = "Modello_caricamento_309.xlsx";
+    public static final String FILE_NAME = "Modello_caricamento_309.xls";
 
     private static final int PREFORMATTED_ROWS = 500;
 
     public byte[] write() throws IOException
     {
-        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream())
+        try (Workbook wb = new HSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream())
         {
             DataFormat df = wb.createDataFormat();
 
