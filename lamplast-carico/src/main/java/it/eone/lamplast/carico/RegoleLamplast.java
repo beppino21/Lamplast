@@ -11,7 +11,7 @@ import java.util.Objects;
 
 /**
  * Regole Lamplast, come in R/3: un BPM = un destinatario merci; il groupage si fa mettendo piu' BPM
- * nello stesso Viaggio. Una schedulazione non puo' comparire due volte nello stesso BPM.
+ * nello stesso Viaggio. Una posizione d'ordine non puo' comparire due volte nello stesso BPM.
  */
 public class RegoleLamplast implements RegoleCompatibilita {
 
@@ -20,11 +20,11 @@ public class RegoleLamplast implements RegoleCompatibilita {
         List<String> motivi = new ArrayList<>();
         if (!Objects.equals(bpm.destinatario(), s.destinatario())) {
             motivi.add("Il BPM e' per il destinatario " + bpm.destinatario()
-                    + ", la schedulazione per " + s.destinatario());
+                    + ", la posizione per " + s.destinatario());
         }
         boolean doppia = bpm.righe().stream().anyMatch(r -> r.schedulazione().equals(s.riferimento()));
         if (doppia) {
-            motivi.add("Schedulazione " + s.riferimento() + " gia' presente nel BPM");
+            motivi.add("Posizione " + s.riferimento() + " gia' presente nel BPM");
         }
         return motivi;
     }
